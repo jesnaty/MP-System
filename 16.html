@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MP Monthly Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf5;--card:#fff;--text:#0f1730;--muted:#5b6684;--line:#dce1ee;--empty:#e8ecf5;--accent:#2447d6;--accent2:#c2410c;--bad:#c0392b;
+--spi:#7048e8;--phy:#e8590c;--fin:#0f9d58;--int:#1c7ed6;--soc:#d6336c;--mp:#b78103;--hero:#101a4a;
+--fd:"Bricolage Grotesque","Noto Sans Ethiopic","Avenir Next","Segoe UI",system-ui,sans-serif;--fb:"Figtree","Noto Sans Ethiopic","Segoe UI",system-ui,-apple-system,"Noto Sans Ethiopic",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f22;--card:#131a36;--text:#eef1fb;--muted:#97a3c7;--line:#222b4f;--empty:#1a2347;--accent:#7c93ff;--accent2:#ff9a5c;--bad:#ff7b6b;--spi:#a78bfa;--phy:#ff8a4c;--fin:#34d399;--int:#60a5fa;--soc:#f472b6;--mp:#fbbf24;--hero:#16205e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f22;--card:#131a36;--text:#eef1fb;--muted:#97a3c7;--line:#222b4f;--empty:#1a2347;--accent:#7c93ff;--accent2:#ff9a5c;--bad:#ff7b6b;--spi:#a78bfa;--phy:#ff8a4c;--fin:#34d399;--int:#60a5fa;--soc:#f472b6;--mp:#fbbf24;--hero:#16205e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.45;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{font-family:var(--fd);font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:26px;border-radius:8px;background:conic-gradient(var(--spi) 0 60deg,var(--phy) 0 120deg,var(--fin) 0 180deg,var(--int) 0 240deg,var(--soc) 0 300deg,var(--mp) 0 360deg)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--fin);animation:p 1.8s infinite}
+@keyframes p{50%{opacity:.25}}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,button,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+select{font-weight:600}
+button{cursor:pointer;font-weight:600;font-size:13px}button:hover{border-color:var(--accent)}
+button.q{background:transparent;color:var(--muted);font-weight:500}
+textarea{resize:vertical}
+.hero{background:var(--hero);color:#fff;border-radius:24px;padding:22px 26px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;--spi:#a78bfa;--phy:#ff8a4c;--fin:#34d399;--int:#60a5fa;--soc:#f472b6;--mp:#fbbf24}
+.hday{font-family:var(--fd);font-weight:800;font-size:clamp(96px,16vw,176px);line-height:.82;letter-spacing:-.05em}
+.hl{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.hmon{font-family:var(--fd);font-weight:700;font-size:clamp(24px,3.4vw,36px);letter-spacing:-.02em;line-height:1.05}
+.hsub{color:#c4cdf0;font-size:14px;margin-top:6px}.hsub b{color:#fff}
+.tdy{display:inline-block;background:#fff;color:#101a4a;font-weight:700;font-size:12px;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.hr{display:flex;align-items:center;gap:18px}
+#wheel{width:150px;height:150px;flex:none;color:#fff}
+.wl{display:grid;gap:5px;font-size:13px;min-width:140px}
+.wl div{display:flex;align-items:center;gap:8px;color:#d6dcf6}.wl i{width:9px;height:9px;border-radius:3px;flex:none}.wl b{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding:18px}.hr{justify-content:space-between}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.st{padding:12px 16px;border-left:1px solid var(--line)}.st:first-child{border-left:0}
+.st b{display:block;font-family:var(--fd);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.st span{font-size:12px;color:var(--muted);font-weight:600}.st small{display:block;font-size:11px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-family:var(--fd);font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}
+.sub{color:var(--muted);font-size:12.5px}
+.grid{display:grid;gap:12px}
+.side{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:12px;margin-bottom:12px;align-items:start}.sideL{display:grid;gap:12px}
+.logrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:12px;margin-bottom:12px;align-items:start}
+@media (max-width:860px){.side,.logrow{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wd{font-size:11px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px}.wd.sun{color:var(--phy)}
+.cc{min-height:40px;border-radius:8px;background:var(--empty);padding:3px 5px;cursor:pointer;border:2px solid transparent;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .12s}
+.cc:hover{transform:translateY(-1px)}
+.cc b{font-family:var(--fd);font-size:14px;font-weight:700;line-height:1}.cc small{font-size:8.5px;line-height:1.1;color:var(--muted)}
+.cc .tag{position:absolute;top:2px;right:4px;font-size:9px;color:var(--phy)}
+.cc.sun b{color:var(--phy)}.cc.today{border-color:var(--accent)}.cc.sel{outline:2.5px solid var(--ol);outline-offset:-1px}
+.dots{display:flex;gap:2px;position:absolute;right:4px;bottom:4px}.dots i{width:4px;height:4px;border-radius:50%}
+.ev{margin-top:8px;font-size:12px;color:var(--muted);max-height:110px;overflow:auto}.ev div{padding:4px 0;border-top:1px solid var(--line)}.ev span{color:var(--text);font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px}
+.bar .n{width:108px;display:flex;align-items:center;gap:7px;font-weight:600}.bar .n i{width:9px;height:9px;border-radius:3px}
+.bar .t{flex:1;height:9px;background:var(--empty);border-radius:6px;overflow:hidden}
+.bar .f{height:100%;border-radius:6px;transition:width .3s}.bar .p{width:40px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;padding:0;border:2px solid var(--pc,var(--muted));border-radius:50%;background:transparent;cursor:pointer;flex:none;display:inline-grid;place-content:center;margin:0}
+input[type=checkbox]::after{content:"";width:9px;height:5px;border:solid #06101f;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .12s}
+input[type=checkbox]:checked{background:var(--pc,var(--accent));border-color:var(--pc,var(--accent))}input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.pp{border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:12px;padding:10px 12px 6px;background:var(--card)}
+.pp h3{font-family:var(--fd);font-size:15px;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;color:var(--pc)}
+.pp h3 span{font-weight:600;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.pi{display:flex;gap:9px;padding:6px 4px;border-top:1px solid var(--line);font-size:13px;align-items:flex-start;border-radius:6px}
+.pi .dy{flex:none;min-width:46px;color:var(--pc);font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}.pi .dy.go{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.pi.done .tx{text-decoration:line-through;color:var(--muted)}
+.pi.sel{background:color-mix(in srgb,var(--pc) 14%,var(--card))}
+.dpl{background:var(--empty);border-left:4px solid var(--accent);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:13px}.dpl b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px}
+#log{position:relative}
+.tl{display:grid;grid-template-columns:78px 1fr;gap:12px;position:relative}
+.tt{text-align:right;padding-top:11px;font-variant-numeric:tabular-nums;line-height:1.15}.tt b{display:block;font-family:var(--fd);font-size:15px}.tt span{font-size:11px;color:var(--muted)}
+.tb{position:relative;padding:5px 0 5px 22px;border-left:2px solid var(--line)}
+.tb::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--pc)}
+.tl.done .tb::before{background:var(--pc)}
+.tk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:9px 12px;cursor:pointer}
+.tk:hover{background:var(--empty)}
+.tk .nm{flex:1;min-width:0}.tk .n{display:block;font-weight:600;font-size:14.5px}.tk .nt{display:block;font-size:12px;color:var(--muted)}
+.tk .pl{font-size:11px;color:var(--pc);font-weight:700;flex:none;padding-top:2px}
+.tl.done .n{text-decoration:line-through;color:var(--muted)}
+.sbs{margin:4px 0 2px 6px;padding-left:12px;border-left:2px dotted var(--line)}
+.sb{display:flex;gap:9px;align-items:flex-start;padding:3px 0;font-size:12.5px;color:var(--muted);cursor:pointer}.sb input{width:16px;height:16px;border-width:1.5px;margin-top:1px}
+.sb input[type=checkbox]::after{width:7px;height:4px;border-width:0 0 2px 2px}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.nums label{font-size:12px;color:var(--muted);display:block;font-weight:600;margin-bottom:3px}.nums input{width:100%}
+svg{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+
+.spadd{display:grid;grid-template-columns:1fr 92px auto;gap:6px}.sp{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.sp span{flex:1}.sp b{font-variant-numeric:tabular-nums}.rm{padding:0 9px;line-height:1.5;color:var(--muted);background:transparent;font-size:16px}
+.sptot{display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid var(--ol);margin-top:6px;font-weight:700}#spendList{margin-top:8px}
+.langbar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;padding:12px 16px}
+.exrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.exbtns{display:flex;gap:8px;flex-wrap:wrap}.fl{font-size:12px;color:var(--muted);display:block;font-weight:600;margin-bottom:3px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--card)}button.pri:hover{filter:brightness(1.1)}
+#report{display:none}
+@page{margin:14mm}
+@media print{
+ body{background:#fff!important;background-image:none!important}.shell{display:none!important}
+ #report{display:block;color:#111;font:12px/1.4 Figtree,"Segoe UI",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report h1{font-family:var(--fd);font-size:24px;margin:0 0 2px;letter-spacing:-.02em}#report h2{font-size:14px;margin:16px 0 6px;color:#111;border-bottom:2px solid #111;padding-bottom:2px}
+ #report .r-sub{color:#555;margin-bottom:8px}
+ #report table{width:100%;border-collapse:collapse;font-size:11.5px}#report th{text-align:left;font-size:10.5px;color:#555;border-bottom:1px solid #999;padding:3px 4px}
+ #report td{padding:3px 4px;border-bottom:1px solid #e3e3e3;vertical-align:top}#report tr{break-inside:avoid}
+ #report td.n,#report th.n{text-align:right;font-variant-numeric:tabular-nums}
+ .r-bx{display:inline-block;width:11px;height:11px;border:1.6px solid var(--c,#555);border-radius:50%;vertical-align:-2px}.r-bx.on{background:var(--c,#555)}
+ .r-pl{font-size:10px;font-weight:700;color:var(--c)}
+ .r-sb td{font-size:10.5px;color:#444;padding-left:26px}
+ .r-b{display:inline-block;width:70px;height:7px;background:#e6e6e6;border-radius:4px;vertical-align:middle;overflow:hidden}.r-b i{display:block;height:100%;background:#2447d6}
+ .r-st{display:flex;gap:0;border:1px solid #bbb;border-radius:8px;margin:8px 0}.r-st div{flex:1;padding:6px 10px;border-left:1px solid #ddd}.r-st div:first-child{border-left:0}.r-st b{display:block;font-size:17px;font-family:var(--fd)}.r-st span{font-size:10.5px;color:#555}
+ .r-pg{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.r-pg h3{font-size:12px;margin:0 0 2px;color:var(--c)}
+ .r-pg>div{break-inside:avoid;border-top:3px solid var(--c);padding-top:3px}
+ .r-pg .r{display:flex;gap:6px;font-size:11px;padding:2px 0}.r-pg .r b{min-width:44px;color:var(--c)}
+ .r-ft{margin-top:14px;font-size:10px;color:#777}
+ .r-kv{display:grid;grid-template-columns:140px 1fr;gap:2px 10px;font-size:11.5px}.r-kv b{color:#555;font-weight:600}
+}
+
+/* ===== v2 look: bold flat planner ===== */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#050914;--card:#0d1530;--text:#eaf0ff;--muted:#9aa8d4;--line:#26335f;--empty:#16204a;--ol:#3b4fa0;--sh:#000;--accent:#5b7bff;--accent2:#ff9a5c;--hero:#1a2a78;--spi:#a78bfa;--phy:#ff8a4c;--fin:#34d399;--int:#60a5fa;--soc:#f472b6;--mp:#fbbf24;color-scheme:dark}
+body{background:var(--bg);background-image:radial-gradient(#6d8bff18 1px,transparent 1px);background-size:18px 18px}
+.card,.stats,.pp,.tk,.hero{border:2px solid var(--ol);box-shadow:4px 4px 0 var(--sh)}
+.card{border-radius:10px}.stats{border-radius:10px}.pp{border-radius:8px;box-shadow:3px 3px 0 var(--pc)}.tk{border-radius:8px;box-shadow:2px 2px 0 var(--sh)}
+.hero{background:var(--hero);color:var(--text);border-radius:12px;box-shadow:6px 6px 0 var(--sh);--spi:#a78bfa;--phy:#ff8a4c;--fin:#34d399;--int:#60a5fa;--soc:#f472b6;--mp:#fbbf24}
+.hero #wheel,.hsub b{color:var(--text)}.hsub{color:#c4cdf0}.wl div{color:#c4cdf0}.wl b{color:var(--text)}
+.tdy{background:var(--text);color:var(--hero)}
+.hday{letter-spacing:-.06em}
+h2{font-size:18px;display:inline-block;background:var(--hero);padding:1px 8px;border:2px solid var(--ol);border-radius:6px;margin-bottom:12px;transform:rotate(-.6deg)}
+.stats{background:var(--card)}.st{border-left:2px solid var(--ol)}.st b{font-size:26px}
+button,select,input,textarea{border:2px solid var(--ol);border-radius:8px;background:var(--empty)}
+button{box-shadow:2px 2px 0 var(--sh);transition:transform .08s,box-shadow .08s}button:hover{border-color:var(--text);transform:translate(1px,1px);box-shadow:1px 1px 0 var(--sh)}
+button.pri{background:#3b57e0;color:#fff;border-color:var(--text)}button.q{background:transparent;box-shadow:none;border-style:dashed}
+.brand i{border:2px solid var(--ol);border-radius:50%}
+.cc{border:2px solid var(--ol);border-radius:6px;background:var(--empty)}.cc.today{background:var(--hero)!important}.cc.sel{outline:3px solid var(--accent);outline-offset:1px}
+.pp{border-top:2px solid var(--ol)}.pp h3{background:var(--pc);color:#06101f;margin:-10px -12px 6px;padding:5px 12px;border-radius:5px 5px 0 0}.pp h3 span{color:#06101fcc}
+.pi{border-top:1px dashed var(--line)}.pi.sel{background:var(--hero)}
+.tb{border-left:3px solid var(--ol)}.tb::before{border:3px solid var(--ol);background:var(--pc);left:-8px}.tl.done .tb::before{background:var(--text)}
+.tk{border-left:8px solid var(--pc)}.tl.done .tk{background:var(--empty);box-shadow:none}
+.tt b{font-size:16px}
+input[type=checkbox]{border:2px solid var(--ol);border-radius:6px}input[type=checkbox]:checked{background:var(--pc,var(--accent));border-color:var(--text)}
+.bar .t{height:12px;border:2px solid var(--ol);border-radius:8px;background:var(--empty)}
+.dpl{border:2px solid var(--ol);border-left-width:8px;background:var(--empty)}.dpl b{color:var(--text)}
+.sptot{border-top:3px solid var(--ol)}.ev div,.sp{border-top:1px dashed var(--line)}
+.langbar{background:var(--hero)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border:2px solid var(--ol);border-radius:14px;padding:10px 14px;box-shadow:0 3px 0 var(--sh)}
+.exp{position:relative}
+.exp summary{list-style:none;cursor:pointer;font-weight:600;font-size:13px;background:var(--accent);color:var(--card);border:1px solid var(--accent);border-radius:10px;padding:7px 14px;user-select:none}
+.exp summary::-webkit-details-marker{display:none}
+.exp[open] summary{filter:brightness(1.1)}
+.exmenu{position:absolute;right:0;top:calc(100% + 10px);width:min(340px,86vw);background:var(--card);border:2px solid var(--ol);border-radius:14px;padding:14px;box-shadow:0 4px 0 var(--sh);z-index:30}
+.ctl2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}
+.ctl2 input,.sbadd input{padding:3px 7px;font-size:12px;border-width:1.5px}.ctl2 .loc{flex:1;min-width:120px}.ctl2 .tm{width:112px}
+.ctl2 button,.sbadd button{padding:2px 8px;font-size:12px;box-shadow:none}.ctl2 button:disabled{opacity:.35;cursor:default}
+.sbadd{display:flex;gap:6px;margin:4px 0 2px}.sbadd input{flex:1;min-width:0}
+.sb .rm{margin-left:auto;font-size:14px;padding:0 6px;box-shadow:none;border-style:dashed}
+.newtask{display:grid;grid-template-columns:1fr 140px;gap:6px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.newtask .fl{grid-column:1/-1;margin:0}
+.sprow{display:flex;justify-content:space-between;gap:10px;padding-top:6px;font-size:13px;color:var(--muted)}.sprow b{font-variant-numeric:tabular-nums}
+.wrap{overflow-x:clip}.st b{overflow-wrap:anywhere}
+@media (max-width:860px){.wrap{padding:10px 10px 32px}}
+@media (max-width:700px){
+ body{font-size:14.5px}
+ .top{position:static;padding:10px 12px;gap:8px;box-shadow:0 2px 0 var(--sh)}
+ .top>div:first-child{width:100%}.brand{font-size:19px}
+ input,select,textarea{font-size:16px}
+ button,select,input:not([type=checkbox]){min-height:38px}
+ .ctl2 input,.sbadd input{font-size:16px}.ctl2 button,.sbadd button{min-width:38px}
+ .card{padding:12px}h2{font-size:16px}
+ .hero{padding:16px 14px;border-radius:12px;gap:12px;box-shadow:4px 4px 0 var(--sh)}
+ .hday{font-size:clamp(72px,24vw,110px)}.hmon{font-size:22px}
+ #wheel{width:120px;height:120px}.wl{min-width:0;flex:1}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .st{padding:10px 12px;border-left:0;border-top:2px solid var(--ol)}.st:nth-child(even){border-left:2px solid var(--ol)}.st:nth-child(-n+2){border-top:0}.st b{font-size:20px}
+ .cal{gap:2px}.cc{min-height:46px;padding:2px 3px;border-width:1.5px}.cc b{font-size:13px}.cc small{font-size:8px}.cc .tag{right:2px}.dots{right:2px;bottom:2px}.dots i{width:3px;height:3px}
+ .plan{grid-template-columns:1fr}
+ .tl{grid-template-columns:58px 1fr;gap:8px}.tt b{font-size:13px}.tb{padding-left:16px}.tk{padding:8px 10px}.tk .n{font-size:14px}
+ .ctl2 .loc{flex:1 1 100%;order:3}.ctl2 .tm{flex:1 1 90px;width:auto}
+ .spadd{grid-template-columns:1fr 78px auto}
+ .newtask{grid-template-columns:1fr}
+ .bar .n{width:92px}
+}
+@media (max-width:400px){.nums{grid-template-columns:1fr}.wrap{padding:8px 8px 28px}.hr{flex-direction:column;align-items:flex-start}}
+.logtools{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.clr{position:relative}
+.clr summary{list-style:none;cursor:pointer;font-weight:600;font-size:13px;border:2px dashed var(--ol);border-radius:8px;padding:6px 14px;color:var(--muted);user-select:none}
+.clr summary::-webkit-details-marker{display:none}.clr[open] summary{color:var(--text);border-style:solid}
+.clrmenu{position:absolute;right:0;top:calc(100% + 6px);width:min(310px,88vw);background:var(--card);border:2px solid var(--ol);border-radius:12px;padding:10px;box-shadow:0 4px 0 var(--sh);z-index:30;display:grid;gap:6px}
+.clrmenu button{text-align:left;width:100%;box-shadow:none;font-weight:500}.clrmenu .fl{margin:4px 0 0}.clrmenu .dng{color:var(--bad,#ff7b6b)}
+button.warn{background:#d64545!important;color:#fff!important;border-color:#d64545!important;border-style:solid!important}
+.sb .rm+.rm{margin-left:4px}.sb .rm.add{border-style:solid;font-size:13px}
+.sb.ss{margin-left:24px;font-size:12px}.sb.ss input{width:14px;height:14px}
+.ssadd{display:flex;gap:6px;margin:2px 0 6px 24px}.ssadd[hidden]{display:none}
+.ssadd input,.ssadd select{padding:3px 7px;font-size:12px;border-width:1.5px;min-width:0}.ssadd input{flex:1}.ssadd button{padding:2px 10px;font-size:12px;box-shadow:none}
+@media (max-width:700px){.ssadd input,.ssadd select{font-size:16px}.sb{padding:5px 0}}
+.pi .rm{margin-left:auto;box-shadow:none;border-style:dashed;padding:0 7px;font-size:14px;min-height:0}.pi .rm+.rm{margin-left:4px}.pi .rm.add{border-style:solid}
+.pi.psub{margin-left:22px;border-top-style:dotted;font-size:12.5px;padding:4px}.pi.psub input[type=checkbox]{width:16px;height:16px;border-width:1.5px}
+.pi .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.pp .ssadd{margin:6px 0 4px}
+.nav{display:flex;gap:4px;background:var(--empty);border:2px solid var(--ol);border-radius:12px;padding:3px}
+.nav button{border:0;box-shadow:none;background:transparent;border-radius:9px;padding:6px 14px;color:var(--muted);font-weight:700;transform:none}
+.nav button.on{background:#3b57e0;color:#fff}.nav button:hover{transform:none;box-shadow:none}
+body.v-infra .dailyOnly,body.v-infra .monthOnly,body.v-goals .dailyOnly{display:none!important}
+#viewDaily[hidden],#viewInfra[hidden]{display:none}
+.inf-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:12px 0}
+.inf-head h2{margin:0}.inf-head .sub{flex:1 1 280px}
+.itbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.itbl th{text-align:left;font-size:11.5px;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--ol);white-space:nowrap}
+.itbl td{padding:6px 8px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.itbl .n{text-align:right}.itbl tr.tot td{font-weight:700;border-top:2px solid var(--ol);border-bottom:0}
+.itbl .pl{display:flex;align-items:center;gap:7px;font-weight:600}.itbl .pl i{width:9px;height:9px;border-radius:3px;background:var(--pc);flex:none}
+.mini{display:inline-block;width:56px;height:8px;background:var(--empty);border:1.5px solid var(--ol);border-radius:6px;vertical-align:middle;overflow:hidden;margin-right:6px}.mini i{display:block;height:100%;background:var(--pc,var(--accent))}
+.inf-tools{display:grid;grid-template-columns:1fr 190px 150px auto auto;gap:8px;margin-bottom:10px}
+.inf-add{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 120px;gap:8px;margin-bottom:12px;padding:12px;border:2px dashed var(--ol);border-radius:10px}
+.inf-add[hidden]{display:none}.inf-add button{grid-column:1/-1}
+.ig{border:2px solid var(--ol);border-left:8px solid var(--pc);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+.ig-h{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:0;box-shadow:none;background:var(--empty);padding:10px 12px;font-weight:700;transform:none}
+.ig-h:hover{transform:none;box-shadow:none}.ig-h .cnt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;font-size:12.5px}
+.ig-c{padding:7px 12px 3px;font-size:11.5px;font-weight:700;color:var(--muted);border-top:1px dashed var(--line);overflow-wrap:anywhere}
+.ii{padding:6px 12px 8px}
+.ii-h{display:grid;grid-template-columns:auto 1fr 116px auto;gap:8px;align-items:center}.ii-h.nb{grid-template-columns:1fr 116px auto}
+.ii-n b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}.ii-n .sub{font-size:11.5px;overflow-wrap:anywhere}
+.ii.done .ii-n b{text-decoration:line-through;color:var(--muted)}
+.ii .bud{padding:4px 8px;font-size:13px;width:100%}.ii .rm{padding:2px 9px}
+.stb{font-size:18px;padding:2px 8px;min-width:42px;box-shadow:none}
+.stb[data-s=done]{background:color-mix(in srgb,var(--fin) 32%,var(--card))}.stb[data-s=prog]{background:color-mix(in srgb,var(--int) 32%,var(--card))}.stb[data-s=block]{background:color-mix(in srgb,var(--bad,#ff7b6b) 32%,var(--card))}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{font-size:12px;padding:3px 9px;min-width:0;display:inline-flex;gap:5px;align-items:center}
+.ii-x{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ii-x label{display:block}.ii-x input,.ii-x select{width:100%}
+.ii-x .dng{grid-column:1/-1;color:var(--bad,#ff7b6b);text-align:center}
+.inf-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:700px){
+ #infType{width:100%}#infType button{flex:1;padding:8px 6px}
+ .inf-tools{grid-template-columns:1fr 1fr}.inf-tools input[type=search]{grid-column:1/-1}
+ .inf-add{grid-template-columns:1fr 1fr}
+ .ii-h{grid-template-columns:auto 1fr auto}.ii-h.nb{grid-template-columns:1fr auto}.ii-h .bud{grid-column:1/-1;order:3}
+ .ii-x{grid-template-columns:1fr}
+}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;align-items:start}
+.mbar,.sbback{display:none}
+.sbar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);border-right:2px solid var(--ol);padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;display:flex;flex-direction:column;gap:12px;z-index:40}
+.sbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 2px -4px}
+.sbar .nav{flex-direction:column;background:transparent;border:0;padding:0;gap:6px;border-radius:0}
+.sbar .nav button{text-align:left;padding:11px 14px;font-size:14.5px;border:2px solid transparent;border-radius:10px}
+.sbar .nav button:not(.on):hover{background:var(--empty);color:var(--text)}
+.sbar .nav button.on{border-color:var(--ol)}
+.sbar .ctl{flex-direction:column;align-items:stretch;gap:8px}.sbar .ctl select{width:100%}
+.sbar .exp summary{display:block;text-align:center;padding:9px 14px}
+.sbar .exmenu{position:static;width:auto;margin-top:8px;box-shadow:none;padding:12px}
+.sbar .sub{font-size:12px}
+@media (max-width:860px){
+ .shell{display:block}
+ .mbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--card);border-bottom:2px solid var(--ol)}
+ .mbar button{box-shadow:none;font-size:18px;padding:2px 12px;min-height:40px}.mbar .mt{flex:1;text-align:left;font-size:15px;font-weight:700;border-color:transparent;background:transparent}
+ .sbar{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);height:auto;transform:translateX(-105%);transition:transform .2s ease;border-right:2px solid var(--ol);box-shadow:6px 0 0 var(--sh)}
+ body.sb-open .sbar{transform:none}
+ .sbback{position:fixed;inset:0;background:#000b;z-index:35}body.sb-open .sbback{display:block}
+}
+.sbx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:10px;padding:2px 11px;font-size:17px;box-shadow:none;min-height:34px}
+.sbshow{display:none}
+.shell{transition:grid-template-columns .22s ease}
+@media (min-width:861px){
+ body.sb-hide .shell{grid-template-columns:0 minmax(0,1fr)}
+ body.sb-hide .sbar{visibility:hidden;overflow:hidden;padding-left:0;padding-right:0;border-right-width:0;pointer-events:none}
+ body.sb-hide .sbshow{display:block;position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:45;padding:6px 13px;font-size:17px;min-height:38px;box-shadow:0 3px 0 var(--sh)}
+ body.sb-hide .wrap{padding-top:58px}
+}
+.ob{border:2px solid var(--ol);border-left:8px solid var(--pc);border-radius:10px;margin-bottom:12px;background:var(--card);padding:10px 12px}
+.ob-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ob-h .ot{flex:1 1 220px;min-width:0;font-weight:700;font-size:15px}
+.tagp{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--pc);color:#06101f;white-space:nowrap}
+.sc{font-variant-numeric:tabular-nums;font-weight:800;min-width:44px;text-align:right}
+.gbar{height:8px;background:var(--empty);border:1.5px solid var(--ol);border-radius:6px;overflow:hidden;margin:8px 0 2px}.gbar i{display:block;height:100%;background:var(--pc,var(--accent))}
+.kr{display:grid;grid-template-columns:1fr 96px 96px 52px auto;gap:6px;align-items:center;margin-top:8px}
+.kr input,.kr select{min-width:0;width:100%;padding:4px 8px;font-size:13px}.kr-x{grid-column:1/-1;display:flex;gap:6px}.kr-x .ku{width:96px;flex:none}.kr-x select{flex:1}
+.kr .ks{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.kr .rm,.sk .rm,.ob .rm{padding:0 9px;box-shadow:none;border-style:dashed}
+.gadd{display:grid;grid-template-columns:190px 1fr auto;gap:8px;margin:0 0 12px}.gadd2{display:flex;gap:6px;margin-top:10px}.gadd2 input{flex:1;min-width:0}
+.sk{border:2px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;background:var(--empty)}
+.sk-top{display:grid;grid-template-columns:1fr 90px 170px 110px auto;gap:6px;align-items:center}.sk-top input,.sk-top select{width:100%;min-width:0;padding:4px 8px;font-size:13px}
+.sy-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:8px}
+.sy{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}.sy input{width:100%;padding:3px 6px;font-size:13px}.sy .sub{font-size:11px;margin:3px 0}
+.sy .mini{width:100%;margin:0}
+.mnav{display:flex;align-items:center;gap:8px}
+.gm{width:100%;border-collapse:collapse;font-size:12.5px;min-width:920px}
+.gm th,.gm td{padding:5px 6px;border-bottom:1px dashed var(--line);text-align:center;font-variant-numeric:tabular-nums}
+.gm th{font-size:11.5px;color:var(--muted);border-bottom:2px solid var(--ol);white-space:nowrap}
+.gm th:first-child,.gm td:first-child{text-align:left;position:sticky;left:0;background:var(--card);min-width:180px;z-index:1}
+.gm td small{display:block;color:var(--muted);font-size:10px}
+.gm td.c0{color:var(--muted)}.gm td.c1{background:color-mix(in srgb,var(--bad,#ff7b6b) 24%,var(--card))}.gm td.c2{background:color-mix(in srgb,var(--mp) 24%,var(--card))}.gm td.c3{background:color-mix(in srgb,var(--int) 26%,var(--card))}.gm td.c4{background:color-mix(in srgb,var(--fin) 30%,var(--card))}
+.gm tr.grp td{text-align:left;font-weight:700;background:var(--empty);border-bottom:0}
+.ypick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.ypick button.on{background:#3b57e0;color:#fff}
+@media (max-width:700px){
+ .gadd{grid-template-columns:1fr}
+ .kr{grid-template-columns:1fr 1fr}.kr .kt{grid-column:1/-1}.kr .ks{text-align:left}.kr .rm{justify-self:end}
+ .sk-top{grid-template-columns:1fr 1fr}.sk-top .kt{grid-column:1/-1}
+ .gadd select,.gadd input,.kr input,.kr select,.sk-top input,.sk-top select,.sy input,textarea{font-size:16px}
+}
+.pgnavc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pgnav{display:flex;align-items:center;gap:10px}.pgnav b{min-width:170px;text-align:center}.pgnav button{padding:4px 12px}
+.pgw{display:flex;align-items:center;gap:8px}.pgw .fl{margin:0}
+.pgl{padding:10px 12px;border-top:1px dashed var(--line)}
+.pgl-h{display:flex;gap:8px;align-items:flex-start}.pgl-h .pgn{flex:1;min-width:0}.pgl-h b{font-weight:600;overflow-wrap:anywhere}.pgl-h .sub{font-size:11.5px}
+.pgcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pgc{border:1.5px solid var(--ol);border-radius:8px;padding:6px 8px;background:var(--empty)}
+.pgc .pgl-l{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pgc .pgv{font-size:13px;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin:2px 0 4px}.pgc .pgv b{font-size:17px}
+.pgc .pgt{width:70px;padding:2px 6px;font-size:13px;min-height:0}
+.pgbar{height:8px;border:1.5px solid var(--ol);border-radius:6px;background:var(--card);overflow:hidden}.pgbar i{display:block;height:100%;background:var(--accent)}
+.pgc.ok .pgbar i{background:var(--fin)}.pgc.mid .pgbar i{background:var(--int)}.pgc.low .pgbar i{background:var(--accent2)}
+.pgc .pgp{font-size:11.5px;color:var(--muted)}
+.pgend{margin:6px 0;font-size:13px}
+.pgmt{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}.pgmt input{flex:1;min-width:0;padding:4px 8px;font-size:13px}
+.pgmshead{font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 2px;text-transform:uppercase;letter-spacing:.05em}
+.pgmsi{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px}.pgmsi .by{color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.pgmsi.done .t{text-decoration:line-through;color:var(--muted)}.pgmsi .rm{padding:0 7px;min-height:0;box-shadow:none;border-style:dashed}
+.pgmsadd{display:grid;grid-template-columns:1fr 120px 120px auto;gap:6px;margin-top:6px}.pgmsadd input,.pgmsadd select{min-width:0;font-size:12.5px;padding:3px 7px}
+.pgx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.pgx label{display:block}.pgx input,.pgx select{width:100%}
+.pgx .full{grid-column:1/-1}.pgmo{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}.pgmo label span{font-size:10.5px;color:var(--muted)}
+.pgadd{display:grid;grid-template-columns:200px 1fr 1fr;gap:8px;margin-bottom:12px;padding:12px;border:2px dashed var(--ol);border-radius:10px}
+.pgadd .full{grid-column:1/-1}.pgadd .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;grid-column:1/-1}.pgadd [hidden]{display:none!important}
+.pgk-ok{background:color-mix(in srgb,var(--fin) 30%,var(--card))}.pgk-mid{background:color-mix(in srgb,var(--int) 28%,var(--card))}.pgk-low{background:color-mix(in srgb,var(--accent2) 28%,var(--card))}.pgk-no{color:var(--muted)}
+.pgtbl td.c{text-align:center;font-size:11.5px;white-space:nowrap;padding:5px 6px}.pgtbl td.pgn{min-width:150px;font-size:12.5px}.pgtbl th.c{text-align:center}
+@media (max-width:700px){.pgcols{grid-template-columns:1fr}.pgx{grid-template-columns:1fr}.pgmsadd{grid-template-columns:1fr 1fr}.pgmsadd input:first-child{grid-column:1/-1}.pgnav b{min-width:0;flex:1}.pgnavc .exbtns{width:100%}.pgadd{grid-template-columns:1fr}.pgadd .four{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="mbar"><button id="sbOpen" aria-label="Open menu">☰</button><button id="mTitle" class="mt">Daily</button></div>
+<div class="sbback" id="sbBack"></div>
+<button id="sbShow" class="sbshow" aria-label="Show sidebar" title="Show sidebar">☰</button>
+<aside class="sbar" id="sbar" aria-label="Sidebar">
+ <button id="sbClose" class="sbx" aria-label="Hide sidebar" title="Hide sidebar">«</button>
+ <div><div class="brand"><i></i>MP Monthly</div>
+ <div class="sub"><span class="live"><span class="dot"></span><span id="clock"></span></span> · <span id="todayEth"></span></div></div>
+ <div class="sbl">Menu</div>
+ <nav class="nav" id="nav" aria-label="Sections"><button data-v="daily" class="on">📅 Daily</button><button data-v="goals">🎯 Goals (OKR)</button><button data-v="infra">🏗 Infrastructure</button></nav>
+ <div class="sbl monthOnly">Calendar</div>
+ <div class="ctl"><select id="year" class="monthOnly" aria-label="Year"></select><select id="month" class="monthOnly" aria-label="Month"></select>
+  <select id="lang" aria-label="Language and calendar" title="Language and calendar"><option value="am">አማርኛ · E.C.</option><option value="en">English · G.C.</option></select>
+  <details class="exp dailyOnly" id="expMenu"><summary>Export &#9662;</summary>
+   <div class="exmenu">
+    <label class="fl" for="xscope">What to export</label>
+    <select id="xscope" style="width:100%"><option value="day">Selected day</option><option value="month" selected>This month</option><option value="year">Whole year</option></select>
+    <div class="exbtns" style="margin-top:10px"><button id="exportCsv">Download CSV</button><button id="exportPdf" class="pri">Save as PDF</button><button id="exportHtml">Report file (.html)</button></div>
+    <div class="sub" id="xnote" style="margin-top:8px"></div>
+   </div></details>
+</div>
+</aside>
+<div class="wrap">
+<div id="viewDaily">
+<section class="hero">
+ <div class="hl"><div class="hday" id="heroDay"></div><div><div id="heroTag"></div><div class="hmon" id="heroMonth"></div><div class="hsub" id="heroSub"></div></div></div>
+ <div class="hr"><svg id="wheel" viewBox="0 0 120 120" role="img" aria-label="Day completion by pillar"></svg><div class="wl" id="wheelLegend"></div></div>
+</section>
+<div class="stats" id="kpis"></div>
+<div class="side">
+ <div class="sideL">
+ <div class="card" style="padding:12px"><h2 id="calTitle" style="font-size:15px;margin-bottom:8px">Calendar</h2><div class="cal" id="cal"></div>
+  <div class="sub" id="calHelp" style="margin-top:6px;font-size:11.5px">Tap a day to open it. Darker = more done. Dots = pillars with calendar items. ★ = note or holiday. Small number = Gregorian date.</div>
+  <div class="ev" id="events"></div></div>
+ <div class="card"><h2>Pillar completion this month</h2><div id="pillars"></div></div>
+ </div>
+ <div class="card"><h2 id="planTitle">Month plan</h2><div class="plan" id="plan"></div><div class="sub" style="margin-top:10px">Each activity shows when it happens and has its own toggle under its pillar. Tap a date to open that day. Highlighted rows fall on the selected day.</div></div>
+</div>
+<div class="logrow">
+ <div class="card"><h2 id="logTitle">Daily log</h2><div class="logtools"><details class="clr" id="clrMenu"><summary>Clear &#9662;</summary>
+ <div class="clrmenu">
+  <div class="fl" id="clrDay">This day only</div>
+  <button data-c="done">Untick all tasks</button>
+  <button data-c="nums">Clear numbers and notes</button>
+  <button data-c="spend">Clear spending list</button>
+  <button data-c="loc">Clear locations</button>
+  <button data-c="layout">Reset task order and times</button>
+  <button data-c="added">Remove added tasks and sub-steps</button>
+  <button data-c="day" class="dng">Clear everything for this day</button>
+  <div class="fl" id="clrMon">Whole month</div>
+  <button data-c="month" class="dng">Clear the whole month shown</button>
+  <div class="sub">Tap an option twice to confirm.</div>
+ </div></details></div><div id="dayplan"></div><div id="log"></div>
+  <datalist id="locOpts"></datalist>
+  <div class="newtask"><div class="fl">Add a task to this day (it becomes a main checkbox and counts in completion)</div>
+   <input id="newName" placeholder="New task name" maxlength="80" aria-label="New task name">
+   <select id="newP" aria-label="Pillar"><option>Spiritual</option><option>Physical</option><option>Finance</option><option>Intelligence</option><option>Social</option><option selected>MP</option></select>
+   <input id="newTime" placeholder="Time e.g. 3:00–3:30" maxlength="40" aria-label="Time">
+   <input id="newLoc" list="locOpts" placeholder="📍 Location" maxlength="80" aria-label="Location">
+   <button id="newAdd" class="pri" style="grid-column:1/-1">Add task</button></div>
+  <div class="sub" style="margin-top:8px">Tasks follow your weekly format, so each weekday repeats the same list. Use ▲ ▼ to swap a task with its neighbour (their times swap too), type where you did it, and add tasks or sub-steps for just this day. Times use the Ethiopian clock, as in your plan.</div></div>
+ <div class="grid" style="align-content:start">
+  <div class="card"><h2>Daily spend</h2><div class="sub" id="spendDay" style="margin:-6px 0 8px"></div>
+   <div class="spadd"><input id="spName" list="spOpts" placeholder="What for? e.g. Taxi" maxlength="40" aria-label="Spend item"><input id="spAmt" type="number" min="0" step="any" placeholder="ETB" aria-label="Amount in ETB"><button id="spAdd" class="pri">Add</button></div>
+   <datalist id="spOpts"><option value="Taxi"><option value="Internet"><option value="Fetira"><option value="Breakfast"><option value="Lunch"><option value="Dinner"><option value="Coffee / tea"><option value="Social"><option value="Other"></datalist>
+   <div id="spendList"></div><div class="sprow"><span>Itemized spend (list above)</span><b id="spendItems">0 ETB</b></div><div class="sprow"><span>Other cost (from Day notes)</span><b id="spendOther">0 ETB</b></div><div class="sptot"><span>Total cost today</span><b id="spendTotal">0 ETB</b></div></div>
+  <div class="card"><h2>Day notes and numbers</h2><div class="nums">
+   <div><label>Revenue (ETB)</label><input type="number" id="rev" min="0"></div>
+   <div><label>Other cost (ETB, not itemized)</label><input type="number" id="cost" min="0"></div>
+   <div><label>Study hours</label><input type="number" id="study" min="0" step="0.5"></div>
+   <div><label>Work hours</label><input type="number" id="work" min="0" step="0.5"></div>
+   <div style="grid-column:1/-1"><label>Note or event for this day</label><input type="text" id="note" maxlength="120" placeholder="e.g. meeting, deadline, church"></div>
+   <div style="grid-column:1/-1"><label>Daily goal</label><input type="text" id="goal" maxlength="160" placeholder="e.g. pass above 50% on every IELTS pillar"></div>
+   <div style="grid-column:1/-1"><label>Other activities (Finance cost, Spiritual, Physical, Intelligence, Social)</label><textarea id="other" rows="3" style="width:100%"></textarea></div>
+   <div style="grid-column:1/-1"><label>Interchanges (which task moved, its new place and time)</label><textarea id="swap" rows="2" style="width:100%"></textarea></div>
+  </div></div>
+  <div class="card"><h2>Daily completion (%)</h2><div class="scroll"><svg id="trend" viewBox="0 0 520 170"></svg></div></div>
+  <div class="card"><h2>Cumulative net profit vs target</h2><div class="scroll"><svg id="profit" viewBox="0 0 520 170"></svg></div>
+   <div class="nums" style="margin-top:8px"><div><label>Monthly profit target (ETB)</label><input type="number" id="target" min="0"></div></div></div>
+ </div>
+</div>
+
+<div class="card"><h2>Year overview: average completion by month</h2><div class="scroll"><svg id="year-chart" viewBox="0 0 700 150"></svg></div></div>
+<p class="sub">Data is saved in this browser only and updates instantly as you log.</p>
+</div>
+<div id="viewGoals" hidden>
+ <div class="card inf-head"><h2>Goals · OKR</h2><div class="nav" id="gTabs"><button data-g="p" class="on">Pillar targets</button><button data-g="m">This month</button><button data-g="s">5-year plan</button><button data-g="c">Scorecard</button></div><button id="gCsv">Export CSV</button><div class="sub" id="gNote" style="flex-basis:100%"></div></div>
+ <div id="gBody"></div>
+</div>
+<div id="viewInfra" hidden>
+ <div class="card inf-head"><h2>Infrastructure tracker</h2><div class="nav" id="infType"><button data-t="o" class="on">One-Time</button><button data-t="r">Recurring</button></div><div class="sub" id="infNote"></div></div>
+ <div class="stats" id="infKpis"></div>
+ <div class="card" style="margin-bottom:12px"><h2 id="infPillTitle">Tracking by pillar</h2><div class="scroll"><table class="itbl" id="infPill"></table></div></div>
+ <div class="card"><h2>Items</h2>
+  <div class="inf-tools"><input id="infQ" type="search" placeholder="Search items…" aria-label="Search items"><select id="infP" aria-label="Filter by pillar"></select><select id="infS" aria-label="Filter by status"><option value="">Any status</option><option value="todo">⬜ Not started</option><option value="prog">🔄 In progress</option><option value="done">✅ Done</option><option value="block">❌ Blocked</option></select><button id="infAddBtn" class="pri">＋ Add item</button><button id="infCsv">Export CSV</button></div>
+  <div class="inf-add" id="infAdd" hidden>
+   <input id="infNP" list="infPL" placeholder="Pillar" maxlength="40" aria-label="Pillar"><datalist id="infPL"></datalist>
+   <input id="infNC" placeholder="Sub category (optional)" maxlength="120" aria-label="Sub category">
+   <input id="infNG" placeholder="Group / path (optional)" maxlength="120" aria-label="Group">
+   <input id="infNN" placeholder="Item name" maxlength="140" aria-label="Item name">
+   <input id="infNB" type="number" min="0" step="any" placeholder="Budget ETB" aria-label="Budget">
+   <button id="infNAdd" class="pri">Add to this list</button></div>
+  <div id="infList"></div>
+  <div class="inf-leg sub"><span>⬜ Not started</span><span>🔄 In progress</span><span>✅ Done</span><span>❌ Blocked</span><span>Tap a status to cycle it. Tap ⋯ on an item to edit its name, quality, key result or delete it.</span></div>
+  <div style="margin-top:10px"><button id="infReset" class="q">Reset to spreadsheet data</button></div>
+ </div>
+</div>
+</div>
+</div>
+<div id="report"></div>
+
+<script>
+const MONTH_EN=["Meskerem","Tikimt","Hedar","Tahsas","Tir","Yekatit","Megabit","Miazia","Ginbot","Sene","Hamle","Nehase","Pagume"];
+const MONTH_AM=["መስከረም","ጥቅምት","ህዳር","ታህሳስ","ጥር","የካቲት","መጋቢት","ሚያዚያ","ግንቦት","ሰኔ","ሀምሌ","ነሃሴ","ጶግሜ"];
+let MONTHS=MONTH_AM;
+// Task catalog and your weekly format (from your Notion Yearly Update page). Times use the Ethiopian clock.
+const CLEAN=[["wash","Wash your face with Smona"],["shent","Ena Shent Bet Kegba Metatab"],["teeth","Teeth brush"],["bebat","Wash your Bebat"],["home","After work at home: change to home wear, wash hair, face, leg and sit"],["wear","Change wears based on the category in the database"]];
+const CLEANSUN=[["shower","Get full shower (2:30–3:30 if not washed on gym/sport days)"],["shent","Ena Shent Bet Kegba Metatab"],["teeth","Teeth brush"],["wear","Change wears based on the category in the database"]];
+const EARN=[["tea","Tea time break 4:00–4:20"],["emp","1. Employment: daily target 20 applications in Ethiopia and 10 freelance jobs"],["self","2. Self employed: Forex trading Monday to Friday for rehearsal"],["ent","3. Entrepreneurship"],["inv","4. Investment"],["flight","5. Flight to Earth: purchase when you get budget"],["infra","6. Infrastructure"]];
+const CAT={
+ alga:{n:"Tewat: 10 minute Alga Mantef before Bible",p:"MP"},
+ bible:{n:"Read Bible and pray",p:"Spiritual"},
+ books:{n:"Books / Self talk / Journaling",p:"Intelligence"},
+ sport:{n:"Go body building or sport",p:"Physical"},
+ football:{n:"Football",p:"Physical"},
+ clean:{n:"Be clean, cool and wear",p:"Physical",subs:CLEAN},
+ cleanSun:{n:"Be clean, cool and wear",p:"Physical",subs:CLEANSUN},
+ breakfast:{n:"Breakfast (follow diet plan if there)",p:"Physical"},
+ work:{n:"Work",p:"Finance",subs:EARN},
+ lunch:{n:"Lunch (follow diet plan if there)",p:"Physical"},
+ dinner:{n:"Dinner (follow diet plan if there)",p:"Physical"},
+ game:{n:"Play video game",p:"MP"},
+ invest:{n:"Purchase, collect for dream life in priority investment",p:"Finance"},
+ skill:{n:"Skill learning and experiencing",p:"Intelligence"},
+ sysup:{n:"Check new system update and update it",p:"MP"},
+ data:{n:"Fill data and study before preparation for tomorrow",p:"MP"},
+ prep:{n:"Prepare for tomorrow",p:"MP"},
+ felo:{n:"Felo, every Hamus",p:"Spiritual"},
+ church:{n:"Go to church",p:"Spiritual"},
+ selftalk:{n:"Self talk",p:"Intelligence"},
+ motiv:{n:"Motivation for recognition",p:"Intelligence"},
+ weekprep:{n:"Prepare for the week using preparation guidelines",p:"MP"},
+ unicombo:{n:"From Unicombo",p:"MP"}
+};
+const W="2:00–6:00 and 8:00–11:00";
+const WEEK={
+ 1:[["alga","11:00–11:20"],["bible","11:20–12:00"],["books","12:00–12:30"],["clean","12:30–1:00"],["breakfast","1:00–2:00"],["work",W],["lunch","6:00–8:00"],["dinner",""],["game","11:00–12:00","optional"],["invest","12:00–1:00"],["skill","1:00–2:30"],["sysup","2:30–3:00"],["data","3:00–3:40"],["prep","4:00–4:30"]],
+ 2:[["alga","11:00–11:20"],["bible","11:20–12:00"],["sport","12:00–1:30"],["clean","1:30–2:00"],["breakfast","1:00–2:00"],["work",W],["lunch","6:00–8:00"],["invest","11:00–12:30"],["dinner","12:30–1:00"],["data","3:00–3:40"],["prep","4:00–4:30"]],
+ 3:[["alga","11:00–11:20"],["bible","11:20–12:00"],["books","12:00–12:30"],["clean","12:30–1:00"],["breakfast","1:00–2:00"],["work",W,"read at the library or at a table during work time; take a task from Unicombo if more important"],["lunch","6:00–8:00"],["dinner","11:00–12:00","eat best food"],["skill","1:00–2:30"],["sysup","3:00–3:40"],["data","3:00–3:40"],["prep","4:00–4:30"]],
+ 4:[["alga","11:00–11:20"],["bible","11:20–12:00"],["sport","12:00–1:30"],["clean","1:30–2:30"],["breakfast",""],["work",W,"because of Felo: investment 1:00–1:40"],["lunch","6:00–8:00"],["dinner","11:00–12:00"],["felo","12:00–2:30"],["data","3:00–3:40"],["prep","4:00–4:30"]],
+ 5:[["alga","11:00–11:20"],["bible","11:20–11:50"],["books","11:50–12:20"],["sport","12:20–1:30"],["clean","1:30–2:30"],["breakfast","1:00–2:30"],["work",W,"investment 1:00–1:40"],["lunch","6:00–8:00"],["dinner","11:00–12:00"],["game","12:00–1:00"],["skill","1:00–2:30"],["data","3:00–3:30"],["sysup","3:30–4:00"],["prep","4:00–4:30"]],
+ 6:[["alga","11:00–11:20"],["bible","11:20–12:00"],["football","12:00–1:30"],["clean","1:30–2:00"],["breakfast","2:00–2:30"],["work",W],["lunch","6:00–8:00"],["dinner","11:00–12:00","eat best food"],["data","3:00–3:40"],["prep","4:00–4:30"]],
+ 0:[["alga","11:00–11:20"],["bible","11:20–12:00"],["books","12:00–12:30"],["sport","12:30–2:00","waiting PI"],["cleanSun","2:00–3:00"],["breakfast","3:00–4:00"],["church","4:30–7:10"],["lunch","7:00–8:00"],["selftalk","9:00–10:00"],["motiv","10:00–11:00"],["weekprep","11:00–12:00"],["dinner","12:00–1:00"],["skill","1:00–2:30"],["data","3:00–3:30"],["sysup","3:30–4:00"],["prep","4:00–4:30"],["unicombo",""]]
+};
+// ---- Annual calendar plan (from your Annual Calendar page) ----
+const PL=["MP (General)","Spiritual","Finance","Intelligence","Physical","Social"];
+function parseSpec(s){
+ if(!s)return{lbl:"This month",ds:[],key:false};
+ if(s.includes("-")){const[a,b]=s.split("-").map(Number);const ds=[];for(let i=a;i<=b;i++)ds.push(i);return{lbl:a===b?""+a:a+"–"+b,ds,key:ds.length<=8,range:true}}
+ const ds=s.split(",").map(Number);return{lbl:ds.join(", "),ds,key:true};
+}
+function planOf(m){
+ let r;
+ if(m===12){r={"MP (General)":[["5","MP day and other day"]],"Spiritual":[["1","Spiritual day"]],"Finance":[["2","Finance day"]],"Intelligence":[["4","Mental and skill day"]],"Physical":[["3","Physical day"]],"Social":[]}}
+ else{
+  const rep=[27,27,27,27,28,27,27,28,27,28,28,28][m];
+  const gen=[[""+rep,"Monthly report and meeting"],["1-30","Follow policy (policies and punishments)"],["1-30","Early morning Alga Mantef"],["1-30","System update every Monday, Thursday and Saturday"],["1-30","Data filling for all pillars on the Excel dashboard"],["1-30","See daily report and prepare for tomorrow"],["25-30","Backup at working hour"]];
+  if([0,1,2,5,8,11].includes(m))gen.push(["25-30","Infrastructure building: prepare for the next three months"]);
+  const sp={
+   0:[["1","New Year holiday",1],["2","New Year GYA starts"],["17","Meskel holiday",1]],
+   2:[["27","3 Month performance review: conclude and set direction (report writing, meeting)"],["","Birthday Lidya"]],
+   3:[["29","Christmas holiday",1]],
+   4:[["1-5","Birthday prep: report writing for the 27th birthday, put all data, create PPT, plan the birthday"],["8","Birthday and celebration"]],
+   5:[["29","6 Month performance review: conclude and set direction (report writing, meeting)"]],
+   6:[["11","Eid al-Fitr",1]],
+   7:[["2","Sekelet",1],["4","Meskel",1],["23","Workers’ Day",1],["27","Patriots’ Victory Day",1]],
+   8:[["19","Eid al-Adha (Arefa)",1],["24","Election"],["29","Performance review: conclude and set direction (report writing, meeting)"]],
+   9:[["10","Election result"]],
+   11:[["","Mawlid",1],["29","12 Month performance review: conclude and set direction (report writing, meeting)"]]
+  };
+  (sp[m]||[]).forEach(x=>gen.push(x));
+  let fin=[[""+(m===0?27:25),m===0?"Write audit report":m===10?"Write audit report; budget closing for the year and planning for the next; annual audit report":m===11?"Monthly audit report":"Write audit report"]];
+  if(m===0)fin.push(["28","Monthly data filling, write report, meeting with team"]);
+  else if(m===1||m===2||m===3||m===4||m===5||m===6||m===7)fin.push(["28","Meeting with team and report"]);
+  else fin.push(["28",m===11?"Monthly report and meeting; 12 month report":"Monthly report and meeting"]);
+  const spi=[["3,13,23","Bible reading at the library"]];
+  if(m===8)spi.unshift(["1-30","Read Bible and pray every day"]);
+  const phy=[["1-30","Every day: brush teeth; wash face with soap"],["1-30","Every Sunday: shower (not needed if you showered after Friday gym); always shower after sport"],["15,30","Every two weeks (always on 15 and 30, sometimes 28)"],["15,30","Every two weeks, Lebs Mastekakal: Tefrhan Tekorat; wash clothes incl. shoes, socks and pants; Lebs Astekakel"],["28-30","Every month: haircut; Bebat and Ktach (hair/nails) trimming; continue the bi-weekly routine"],["1-30","Every week: Bebat Metatb"],["1-30","Any time: when you get Shent Bet wash with soap; every night at home take a quick shower, wash feet"]];
+  if([2,5,8,11].includes(m))phy.push(["","Buy 2 outfits this month"]);
+  phy.push(["21","When a new outfit comes, add it to the wear gallery"]);
+  const soc=[["21","Swimming"],["14","Park"],["18-21","Cinema: go on one free day (Bando Ken)"],["12","One movie at home with Sunchips"],["28-30","Local recreational area for three days (not counting the travel day)"],["1-30","Saturday football"],["1-30","Video games every Monday and Friday (future: buy PS5)"],["1-30","Play with friends any time"]];
+  if([1,3,5,7,9,11].includes(m))soc.push(["23-30","Travel out of Hager (every two months)"]);
+  r={"MP (General)":gen,"Spiritual":spi,"Finance":fin,"Intelligence":[["1-30","Monday, Wednesday, Friday and Sunday 1:00–2:30, by priority until they end"]],"Physical":phy,"Social":soc};
+ }
+ const o={};PL.forEach(p=>o[p]=(r[p]||[]).map(([s,t,h])=>Object.assign({t,hol:!!h},parseSpec(s))));return o;
+}
+function dayItems(m,d){const pl=planOf(m),out=[];PL.forEach(p=>pl[p].forEach(i=>{if(i.key&&i.ds.includes(d))out.push({p,t:i.t})}));return out}
+function planCustom(pk,p){return((S.planx&&S.planx[pk]&&S.planx[pk][p])||[])}
+function renderPlan(){
+ const pl=planOf(cur.m),pk=cur.y+"-"+cur.m;
+ S.plan=S.plan||{};
+ $("planTitle").textContent=gcOn()?`${dshort(cur.y,cur.m,1)} – ${dshort(cur.y,cur.m,daysIn(cur.y,cur.m))}, ${greg(cur.y,cur.m,daysIn(cur.y,cur.m)).getFullYear()} plan by pillar (from your annual calendar)`:`${MONTHS[cur.m]} plan by pillar (from your annual calendar)`;
+ $("plan").innerHTML=PL.map(p=>{
+  const rows=[];
+  pl[p].forEach((i,x)=>{
+   const occ=(!i.range&&i.ds.length>1)?i.ds:[i.ds[0]||0]; // each listed date is its own toggle
+   occ.forEach(d=>rows.push({i,id:`${pk}|${p}|${x}|${d}`,d,lbl:plbl(cur.y,cur.m,i,d)}))});
+  planCustom(pk,p).forEach(([cid,t])=>rows.push({i:{t,key:false,range:false,ds:[]},id:`${pk}|${p}|c|${cid}`,d:0,lbl:"Added",custom:1,cid}));
+  const done=rows.filter(r=>S.plan[r.id]).length;
+  return `<div class="pp" style="--pc:var(${pcv(p)})"><h3>${p}<span>${done}/${rows.length}</span></h3>${rows.map(r=>{
+   const subs=(S.plansub&&S.plansub[r.id])||[];
+   return `<div class="pi${S.plan[r.id]?" done":""}${r.d&&(r.i.range?r.i.ds.includes(cur.d):r.d===cur.d)&&r.i.key?" sel":""}"><input type="checkbox" data-k="${escA(r.id)}"${S.plan[r.id]?" checked":""} aria-label="${escA(r.i.t)}"><span class="dy${r.d?" go":""}"${r.d?` data-d="${r.d}"`:""}>${r.lbl}</span><span class="tx">${esc(r.i.t)}</span><button class="rm add" data-popen="${escA(r.id)}" title="Add a sub checkbox">＋</button>${r.custom?`<button class="rm" data-pdel="${escA(p)}" data-cid="${r.cid}" title="Remove this item">×</button>`:""}</div>`
+   +subs.map(([sid,sl])=>{const k=r.id+"~"+sid;return `<div class="pi psub${S.plan[k]?" done":""}"><input type="checkbox" data-k="${escA(k)}"${S.plan[k]?" checked":""} aria-label="${escA(sl)}"><span class="tx">${esc(sl)}</span><button class="rm" data-psdel="${escA(r.id)}" data-sid="${sid}" title="Remove this sub checkbox">×</button></div>`}).join("")
+   +`<div class="ssadd" hidden data-pbox="${escA(r.id)}"><input data-pin="${escA(r.id)}" placeholder="Sub checkbox" maxlength="80" aria-label="Sub checkbox"><button data-padd="${escA(r.id)}">Add</button></div>`}).join("")}<div class="ssadd"><input data-pnew="${escA(p)}" placeholder="+ Add a checkbox to ${escA(p)}" maxlength="80" aria-label="New checkbox for ${escA(p)}"><button data-pnewadd="${escA(p)}">Add</button></div></div>`}).join("");
+ const q=s=>document.querySelectorAll("#plan "+s);
+ q("input[type=checkbox]").forEach(c=>c.onchange=()=>{if(c.checked)S.plan[c.dataset.k]=1;else delete S.plan[c.dataset.k];save();renderPlan()});
+ q(".dy.go").forEach(el=>el.onclick=()=>{cur.d=+el.dataset.d;render();$("logTitle").scrollIntoView({behavior:"smooth",block:"start"})});
+ q("[data-popen]").forEach(b=>b.onclick=()=>{const bx=document.querySelector('#plan [data-pbox="'+b.dataset.popen+'"]');if(bx){bx.hidden=!bx.hidden;const i=bx.querySelector("input");if(!bx.hidden&&i)i.focus()}});
+ q("[data-padd]").forEach(b=>b.onclick=()=>addPlanSub(b.dataset.padd));
+ q("[data-pin]").forEach(i=>i.onkeydown=ev=>{if(ev.key==="Enter")addPlanSub(i.dataset.pin)});
+ q("[data-pnewadd]").forEach(b=>b.onclick=()=>addPlanItem(b.dataset.pnewadd));
+ q("[data-pnew]").forEach(i=>i.onkeydown=ev=>{if(ev.key==="Enter")addPlanItem(i.dataset.pnew)});
+ q("[data-pdel]").forEach(b=>b.onclick=()=>delPlanItem(b.dataset.pdel,b.dataset.cid));
+ q("[data-psdel]").forEach(b=>b.onclick=()=>delPlanSub(b.dataset.psdel,b.dataset.sid));
+}
+function addPlanItem(p){
+ const inp=document.querySelector('#plan [data-pnew="'+p+'"]'),t=inp?inp.value.trim():"";
+ if(!t){if(inp)inp.focus();return}
+ const pk=cur.y+"-"+cur.m;S.planx=S.planx||{};S.planx[pk]=S.planx[pk]||{};
+ S.planx[pk][p]=(S.planx[pk][p]||[]).concat([["c"+Date.now().toString(36),t]]);save();renderPlan();
+}
+function delPlanItem(p,cid){
+ const pk=cur.y+"-"+cur.m,rid=`${pk}|${p}|c|${cid}`;
+ if(S.planx&&S.planx[pk]&&S.planx[pk][p])S.planx[pk][p]=S.planx[pk][p].filter(x=>x[0]!==cid);
+ Object.keys(S.plan).forEach(k=>{if(k===rid||k.startsWith(rid+"~"))delete S.plan[k]});
+ if(S.plansub)delete S.plansub[rid];save();renderPlan();
+}
+function addPlanSub(rid){
+ const inp=document.querySelector('#plan [data-pin="'+rid+'"]'),t=inp?inp.value.trim():"";
+ if(!t){if(inp)inp.focus();return}
+ S.plansub=S.plansub||{};S.plansub[rid]=(S.plansub[rid]||[]).concat([["s"+Date.now().toString(36),t]]);save();renderPlan();
+}
+function delPlanSub(rid,sid){
+ if(S.plansub&&S.plansub[rid])S.plansub[rid]=S.plansub[rid].filter(x=>x[0]!==sid);
+ delete S.plan[rid+"~"+sid];save();renderPlan();
+}
+const PCV={"Spiritual":"--spi","Physical":"--phy","Finance":"--fin","Intelligence":"--int","Social":"--soc","MP":"--mp","MP (General)":"--mp"};
+const pcv=p=>PCV[p]||"--mp";
+const WDF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function renderHero(todays,e){
+ const g=greg(cur.y,cur.m,cur.d),isT=cur.y===T.y&&cur.m===T.m&&cur.d===T.d;
+ $("heroDay").textContent=gcOn()?g.getDate():cur.d;
+ $("heroTag").innerHTML=isT?'<span class="tdy">Today</span>':"";
+ $("heroMonth").textContent=gcOn()?GMF[g.getMonth()]+" "+g.getFullYear():MONTHS[cur.m]+" "+cur.y;
+ const dn=todays.filter(t=>e.done.includes(t.id)).length;
+ $("heroSub").innerHTML=`<b>${WDF[g.getDay()]}</b> · ${gcOn()?"":String(g.getDate()).padStart(2,"0")+"/"+String(g.getMonth()+1).padStart(2,"0")+"/"+g.getFullYear()+" · "}${dn} of ${todays.length} done`;
+ const C=2*Math.PI*46,gap=9,sl=C/6-gap,order=["Spiritual","Physical","Finance","Intelligence","Social","MP"];
+ let w="",lg="";
+ order.forEach((p,i)=>{
+  const ts=todays.filter(t=>t.p===p),d=ts.filter(t=>e.done.includes(t.id)).length,v=ts.length?d/ts.length:0;
+  const rot=-90+i*60+(gap/2)/C*360;
+  w+=`<circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="12" stroke-dasharray="${sl} ${C-sl}" transform="rotate(${rot} 60 60)"/>`;
+  if(v>0)w+=`<circle cx="60" cy="60" r="46" fill="none" stroke="var(${pcv(p)})" stroke-width="12" stroke-dasharray="${sl*v} ${C-sl*v}" transform="rotate(${rot} 60 60)"/>`;
+  lg+=`<div><i style="background:var(${pcv(p)})"></i>${p}<b>${ts.length?d+"/"+ts.length:"–"}</b></div>`});
+ const pct=todays.length?Math.round(dn/todays.length*100):0;
+ w+=`<text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor" font-family="var(--fd)">${pct}%</text><text x="60" y="73" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">of the day</text>`;
+ $("wheel").innerHTML=w;$("wheelLegend").innerHTML=lg;
+}
+const PILLARS=["Spiritual","Physical","Finance","Intelligence","Social","MP"];
+const $=id=>document.getElementById(id);
+let S={entries:{},target:100000,plan:{},lang:"am"};
+try{const r=localStorage.getItem("mp-dash-v1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+MONTHS=S.lang==="en"?MONTH_EN:MONTH_AM;
+function save(){try{localStorage.setItem("mp-dash-v1",JSON.stringify(S))}catch(e){}}
+
+function leap(y){return y%4===0&&(y%100!==0||y%400===0)}
+function ethNow(d=new Date()){
+ const g=d.getFullYear();
+ const start=y=>new Date(y,8,leap(y+1)?12:11);
+ let sy=d>=start(g)?g:g-1;
+ const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-start(sy))/864e5);
+ return {y:sy-7,m:Math.min(Math.floor(diff/30),12),d:diff%30+1};
+}
+function daysIn(y,m){return m<12?30:((y+1)%4===0?6:5)}
+const key=(y,m,d)=>y+"-"+m+"-"+d;
+const T=ethNow();
+let cur={y:T.y,m:T.m,d:T.d};
+
+function fillSelectors(){
+ $("year").innerHTML="";$("month").innerHTML="";
+ if(gcOn()){
+  const ty=greg(T.y,T.m,T.d).getFullYear();
+  for(let y=ty-2;y<=Math.max(2030,ty+1);y++)$("year").add(new Option(y+" G.C.",y));
+  GMF.forEach((n,i)=>$("month").add(new Option(n,i)));
+ }else{
+  for(let y=T.y-2;y<=Math.max(2030,T.y+1);y++)$("year").add(new Option(y+" E.C.",y));
+  MONTHS.forEach((n,i)=>$("month").add(new Option(n,i)));
+ }
+ syncSel();
+}
+function entry(y,m,d){return S.entries[key(y,m,d)]||null}
+function tasksFor(y,m,d){
+ let list=WEEK[greg(y,m,d).getDay()].map(([id,time,note])=>{
+  const t=Object.assign({id,time,note},CAT[id]);
+  if(d>=25&&m<12){ // month-end: write the monthly report (as in your Meskerem plan)
+   if(id==="work")t.subs=t.subs.concat([["report","Write report for each pillar and its subcategory; for Finance add the financial statement"]]);
+   if(id==="data")t.note=[t.note,"work on the monthly report"].filter(Boolean).join("; ")}
+  return t});
+ const e=entry(y,m,d);
+ if(!e)return list;
+ (e.extra||[]).forEach(x=>list.push({id:x.id,n:x.n,p:x.p,time:x.time||"",custom:1}));
+ list.forEach(t=>{const xs=(e.xsub||{})[t.id];if(xs&&xs.length)t.subs=(t.subs||[]).concat(xs);
+  if(e.times&&e.times[t.id]!==undefined)t.time=e.times[t.id];
+  t.loc=(e.loc||{})[t.id]||""});
+ if(e.order&&e.order.length){const o=e.order;list=list.map((t,i)=>[t,o.indexOf(t.id)<0?1e6+i:o.indexOf(t.id)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+ return list}
+function pctD(y,m,d){const e=entry(y,m,d);if(!e)return 0;const ts=tasksFor(y,m,d);return Math.round(ts.filter(t=>e.done.includes(t.id)).length/ts.length*100)}
+
+function render(){
+ const V=vdays(),n=V.length;
+ if(!gcOn()&&cur.d>n)cur.d=n;
+ syncSel();
+ const list=V.map(v=>entry(v.y,v.m,v.d));
+ const logged=list.filter(Boolean);
+ const isNow=cur.y===T.y&&cur.m===T.m;
+ const elapsed=gcOn()?elapsedOf(V):(isNow?T.d:n);
+ const pcts=V.map(v=>pctD(v.y,v.m,v.d));
+ const avg=Math.round(pcts.slice(0,elapsed).reduce((a,v)=>a+v,0)/Math.max(elapsed,1));
+ const perfect=pcts.filter(v=>v===100).length;
+ let streak=0;for(let d=gcOn()?elapsed:(isNow?T.d:n);d>=1;d--){if(pcts[d-1]>=70)streak++;else break}
+ const sum=f=>r2(logged.reduce((a,e)=>a+(+e[f]||0),0));
+ const rev=sum("rev"),cost=r2(logged.reduce((a,e)=>a+costOf(e),0)),net=r2(rev-cost),study=sum("study"),work=sum("work");
+ const tp=S.target?Math.round(net/S.target*100):0;
+ $("kpis").innerHTML=[
+  ["Avg completion",avg+"%","over "+elapsed+" days"],
+  ["Perfect days",perfect,"every task of the day done"],
+  ["Current streak",streak+" d","days at 70% or more"],
+  ["Net profit",net.toLocaleString()+" ETB",tp+"% of target"],
+  ["Revenue / cost",rev.toLocaleString()+" / "+cost.toLocaleString(),"ETB"],
+  ["Study · Work",study+" h · "+work+" h","logged this month"]
+ ].map(k=>`<div class="st"><b>${k[1]}</b><span>${k[0]}</span><small>${k[2]}</small></div>`).join("");
+
+ renderCal();renderPlan();
+
+ $("pillars").innerHTML=PILLARS.map(p=>{
+  let done=0,total=0;
+  for(let d=1;d<=elapsed;d++){const vd=V[d-1],ts=tasksFor(vd.y,vd.m,vd.d).filter(t=>t.p===p),e=list[d-1];total+=ts.length;if(e)done+=ts.filter(t=>e.done.includes(t.id)).length}
+  const v=total?Math.round(done/total*100):0;
+  return `<div class="bar"><div class="n"><i style="background:var(${pcv(p)})"></i>${p}</div><div class="t"><div class="f" style="width:${v}%;background:var(${pcv(p)})"></div></div><div class="p">${v}%</div></div>`}).join("");
+
+ const e=entry(cur.y,cur.m,cur.d)||{done:[],rev:"",cost:"",study:"",work:""};
+ const todays=tasksFor(cur.y,cur.m,cur.d);
+ const gd=greg(cur.y,cur.m,cur.d),WDF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+ $("logTitle").textContent=`${WDF[gd.getDay()]} · ${dfull(cur.y,cur.m,cur.d)} · ${todays.filter(t=>e.done.includes(t.id)).length}/${todays.length} done`;
+ const dp=dayItems(cur.m,cur.d);
+ $("dayplan").innerHTML=dp.length?`<div class="dpl"><b>On your calendar this day</b>${dp.map(x=>`<div>${x.t}${x.p==="MP (General)"?"":` <span class="sub">· ${x.p}</span>`}</div>`).join("")}</div>`:"";
+ $("log").innerHTML=todays.map((a,i)=>{const[t1,t2]=(a.time||"").split(/\s*[–-]\s*/),dn=e.done.includes(a.id);
+  return `<div class="tl${dn?" done":""}" style="--pc:var(${pcv(a.p)})"><div class="tt"><b>${t1||"·"}</b><span>${t2?"to "+t2:""}</span></div><div class="tb"><label class="tk"><input type="checkbox" data-a="${a.id}" ${dn?"checked":""}><span class="nm"><span class="n">${a.n}</span>${a.note?`<span class="nt">${a.note}</span>`:""}</span><span class="pl">${a.p}</span></label>`+(a.subs?`<div class="sbs">${a.subs.map(([sid,sl,cx])=>{const k=a.id+"."+sid;return `<label class="sb"><input type="checkbox" data-a="${k}" ${e.done.includes(k)?"checked":""}>${cx?esc(sl):sl}<button class="rm add" data-ssopen="${k}" title="Add a sub-sub task">＋</button>${cx?`<button class="rm" data-dtask="${a.id}" data-dsub="${sid}" title="Remove this sub-step">×</button>`:""}</label>`+ssOf(k,e).map(([ssid,sll,sc])=>{const kk=k+"."+ssid;return `<label class="sb ss"><input type="checkbox" data-a="${kk}" ${e.done.includes(kk)?"checked":""}>${esc(sll)}<button class="rm" data-dss="${k}" data-ssid="${ssid}" data-sc="${sc}" title="Remove this sub-sub task">×</button></label>`}).join("")+`<div class="ssadd" hidden data-box="${k}"><input data-ssin="${k}" placeholder="Sub-sub task" maxlength="80" aria-label="Sub-sub task"><select data-sscope="${k}" aria-label="Repeat"><option value="d">This day</option><option value="g">Every day</option></select><button data-ssadd="${k}">Add</button></div>`}).join("")}</div>`:"")+`<div class="ctl2"><button data-mv="${a.id}" data-dir="-1" ${i===0?"disabled":""} title="Move up">▲</button><button data-mv="${a.id}" data-dir="1" ${i===todays.length-1?"disabled":""} title="Move down">▼</button><input class="loc" list="locOpts" data-loc="${a.id}" value="${escA(a.loc)}" placeholder="📍 Where was it done?" maxlength="80" aria-label="Location"><input class="tm" data-tm="${a.id}" value="${escA(a.time)}" placeholder="time" maxlength="40" aria-label="Time">${a.custom?`<button data-dx="${a.id}" title="Delete this added task">🗑</button>`:""}</div><div class="sbadd"><input data-sx="${a.id}" placeholder="+ add sub-step" maxlength="80" aria-label="New sub-step"><button data-sxadd="${a.id}">Add</button></div></div></div>`}).join("");
+ $("locOpts").innerHTML=[...new Set(Object.values(S.entries).flatMap(x=>Object.values(x.loc||{})).filter(Boolean))].map(v=>`<option value="${escA(v)}">`).join("");
+ renderHero(todays,e);
+ bindEdit();document.querySelectorAll("#log input[data-a]").forEach(c=>c.onchange=()=>{
+  const x=ensure();c.checked?x.done.push(c.dataset.a):x.done=x.done.filter(i=>i!==c.dataset.a);save();render()});
+ ["rev","cost","study","work"].forEach(f=>{$(f).value=e[f]===""?"":e[f];$(f).oninput=()=>{ensure()[f]=$(f).value===""?"":+$(f).value;save();renderCharts()}});
+ ["goal","other","swap"].forEach(f=>{$(f).value=e[f]||"";$(f).oninput=()=>{ensure()[f]=$(f).value;save()}});
+ $("note").value=e.note||"";$("note").oninput=()=>{ensure().note=$("note").value;save();renderCal()};
+ $("target").value=S.target;$("target").oninput=()=>{S.target=+$("target").value||0;save();render()};
+ renderSpend();renderCharts();updateExportNote();
+ if(!$("viewDaily").hidden)$("mTitle").textContent="Daily · "+$("heroMonth").textContent;
+ if(!$("viewGoals").hidden)renderGoals();
+ $("clrDay").textContent="This day only · "+dshort(cur.y,cur.m,cur.d);$("clrMon").textContent="Whole month · "+(gcOn()?GMF[gd.getMonth()]+" "+gd.getFullYear():MONTHS[cur.m]+" "+cur.y);
+}
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const GM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const GMF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const gcOn=()=>S.lang==="en";
+const todayD=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function ethDays(y,m){const n=daysIn(y,m);return Array.from({length:n},(_,i)=>({y,m,d:i+1,g:greg(y,m,i+1)}))}
+function gcDays(gy,mi){const n=new Date(gy,mi+1,0).getDate();return Array.from({length:n},(_,i)=>{const g=new Date(gy,mi,i+1),e=ethNow(g);return{y:e.y,m:e.m,d:e.d,g}})}
+function vdays(){if(gcOn()){const g=greg(cur.y,cur.m,cur.d);return gcDays(g.getFullYear(),g.getMonth())}return ethDays(cur.y,cur.m)}
+function elapsedOf(V){
+ if(gcOn()){const t=todayD().getTime();return V.filter(v=>v.g.getTime()<=t).length}
+ const v=V[0];return(v.y===T.y&&v.m===T.m)?T.d:((v.y<T.y||(v.y===T.y&&v.m<T.m))?V.length:0)}
+function dshort(y,m,d){if(gcOn()){const g=greg(y,m,d);return GM[g.getMonth()]+" "+g.getDate()}return MONTHS[m]+" "+d}
+function dlong(y,m,d){if(gcOn()){const g=greg(y,m,d);return GMF[g.getMonth()]+" "+g.getDate()+", "+g.getFullYear()+" G.C."}return MONTHS[m]+" "+d+", "+y+" E.C."}
+function dfull(y,m,d){return gcOn()?dlong(y,m,d):dlong(y,m,d)+" ("+gstr(greg(y,m,d))+")"}
+function plbl(y,m,i,d){
+ if(!gcOn()||!i.ds.length)return(!i.range&&i.ds.length>1)?""+d:i.lbl;
+ const f=x=>{const g=greg(y,m,x);return GM[g.getMonth()]+" "+g.getDate()};
+ if(!i.range&&i.ds.length>1)return f(d);
+ const a=i.ds[0],b=i.ds[i.ds.length-1];return a===b?f(a):f(a)+"–"+f(b)}
+function syncSel(){
+ if(gcOn()){const g=greg(cur.y,cur.m,cur.d);$("year").value=g.getFullYear();$("month").value=g.getMonth()}
+ else{$("year").value=cur.y;$("month").value=cur.m}}
+function gotoGC(y,m){const e=ethNow(new Date(y,m,1));cur.y=e.y;cur.m=e.m;cur.d=e.d}
+function greg(y,m,d){const sy=y+7;return new Date(sy,8,(leap(sy+1)?12:11)+m*30+d-1)}
+function holiday(y,m,d){const sh=y%4===0?1:0;
+ const H=[[0,1,"Enkutatash (New Year)",0],[0,17,"Meskel",1],[3,29,"Genna (Christmas)",1],[4,11,"Timket",1],[6,23,"Adwa Victory Day",0],[7,27,"Patriots’ Victory Day",0],[8,20,"Downfall of the Derg",0]];
+ const h=H.find(x=>x[0]===m&&x[1]-(x[3]?sh:0)===d);return h?h[2]:""}
+function renderCal(){
+ const V=vdays(),n=V.length,gc=gcOn(),g1=V[0].g,gn=V[n-1].g,t0=todayD().getTime();
+ $("calTitle").textContent=gc?`${GMF[g1.getMonth()]} ${g1.getFullYear()} G.C.`:`${MONTHS[cur.m]} ${cur.y} E.C. · ${GM[g1.getMonth()]} ${g1.getDate()} – ${GM[gn.getMonth()]} ${gn.getDate()}, ${gn.getFullYear()}`;
+ $("calHelp").textContent=gc?"Tap a day to open it. Darker = more done. Dots = pillars with calendar items. ★ = note or holiday.":"Tap a day to open it. Darker = more done. Dots = pillars with calendar items. ★ = note or holiday. Small number = Gregorian date.";
+ let h=WD.map((w,i)=>`<div class="wd${i===0?" sun":""}">${w}</div>`).join("");
+ for(let i=0;i<g1.getDay();i++)h+="<div></div>";
+ const PM={};
+ V.forEach(v=>{const k=v.y+"-"+v.m;if(PM[k])return;const pl=planOf(v.m),P={},E={};
+  PL.forEach(p=>pl[p].forEach(it=>{if(!it.key)return;(it.range?[it.ds[0]]:it.ds).forEach(d=>{if(it.hol&&holiday(v.y,v.m,d))return;(P[d]=P[d]||new Set()).add(p);(E[d]=E[d]||[]).push(it.t+(it.range&&it.ds.length>1?" (until "+(gc?dshort(v.y,v.m,it.ds[it.ds.length-1]):it.ds[it.ds.length-1])+")":"")+(p==="MP (General)"?"":" · "+p))})}));
+  PM[k]={P,E}});
+ const ev=[];
+ V.forEach(v=>{
+  const{y,m,d,g}=v,e=entry(y,m,d),p=pctD(y,m,d),hol=holiday(y,m,d),note=(e&&e.note)||"",pm=PM[y+"-"+m];
+  const bg=p?`background:color-mix(in srgb,var(--accent) ${Math.round((0.2+p/100*0.8)*100)}%,var(--empty))`:"";
+  const cls="cc"+(g.getDay()===0?" sun":"")+(g.getTime()===t0?" today":"")+(y===cur.y&&m===cur.m&&d===cur.d?" sel":"");
+  const num=gc?g.getDate():d;
+  const gl=gc?"":(g.getDate()===1||d===1?GM[g.getMonth()]+" "+g.getDate():g.getDate());
+  const pe=pm.E[d]||[];
+  const evt=[hol?"🎉 "+hol:"",note.replace(/[<>&]/g,""),...pe].filter(Boolean).join(" · ");
+  if(evt)ev.push(`<div><span>${dshort(y,m,d)} · ${WD[g.getDay()]}</span> ${evt}</div>`);
+  h+=`<div class="${cls}" style="${bg}" data-k="${y}-${m}-${d}" title="${p}%${hol?" · "+hol:""}">${hol||note?'<span class="tag">★</span>':""}${pm.P[d]?`<span class="dots">${[...pm.P[d]].slice(0,5).map(q=>`<i style="background:var(${pcv(q)})"></i>`).join("")}</span>`:""}<b>${num}</b><small>${gl}</small></div>`;
+ });
+ $("cal").innerHTML=h;
+ $("events").innerHTML=ev.length?ev.join(""):"No notes or holidays yet this month.";
+ document.querySelectorAll(".cc").forEach(el=>el.onclick=()=>{const[y,m,d]=el.dataset.k.split("-").map(Number);cur.y=y;cur.m=m;cur.d=d;render();$("logTitle").scrollIntoView({behavior:"smooth",block:"start"})});
+}
+
+const r2=n=>Math.round((+n||0)*100)/100;
+function costOf(e){if(!e)return 0;return r2(((e.spend||[]).reduce((a,x)=>a+(+x.a||0),0))+(+e.cost||0))}
+function renderSpend(){
+ const e=entry(cur.y,cur.m,cur.d),list=(e&&e.spend)||[];
+ $("spendDay").textContent="Spending on "+dshort(cur.y,cur.m,cur.d);
+ $("spendList").innerHTML=list.length?list.map((x,i)=>`<div class="sp"><span>${esc(x.n)}</span><b>${(+x.a).toLocaleString()}</b><button class="rm" data-i="${i}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join(""):'<div class="sub">Nothing logged yet. Add what you spent today.</div>';
+ $("spendItems").textContent=r2(list.reduce((a,x)=>a+(+x.a||0),0)).toLocaleString()+" ETB";$("spendOther").textContent=r2(e&&e.cost).toLocaleString()+" ETB";$("spendTotal").textContent=costOf(e).toLocaleString()+" ETB";
+ document.querySelectorAll("#spendList .rm").forEach(b=>b.onclick=()=>{const x=ensure();x.spend=(x.spend||[]).filter((_,i)=>i!==+b.dataset.i);save();render()});
+}
+function addSpend(){
+ const a=+$("spAmt").value,n=($("spName").value||"").trim()||"Spend";
+ if(!(a>0)){$("spAmt").focus();return}
+ const x=ensure();x.spend=(x.spend||[]).concat({n,a});
+ $("spName").value="";$("spAmt").value="";save();render();$("spName").focus();
+}
+const escA=t=>esc(t).replace(/"/g,"&quot;");
+function bindEdit(){
+ const q=s=>document.querySelectorAll("#log "+s);
+ q("[data-mv]").forEach(b=>b.onclick=()=>moveTask(b.dataset.mv,+b.dataset.dir));
+ q("[data-loc]").forEach(i=>i.oninput=()=>{const x=ensure();x.loc=x.loc||{};x.loc[i.dataset.loc]=i.value;save()});
+ q("[data-tm]").forEach(i=>i.onchange=()=>{const x=ensure();x.times=x.times||{};x.times[i.dataset.tm]=i.value.trim();save();render()});
+ q("[data-dx]").forEach(b=>b.onclick=()=>delTask(b.dataset.dx));
+ q("[data-sxadd]").forEach(b=>b.onclick=()=>addSub(b.dataset.sxadd));
+ q("[data-sx]").forEach(i=>i.onkeydown=ev=>{if(ev.key==="Enter")addSub(i.dataset.sx)});
+ q("[data-ssopen]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const bx=document.querySelector('#log [data-box="'+b.dataset.ssopen+'"]');if(bx){bx.hidden=!bx.hidden;const i=bx.querySelector("input");if(!bx.hidden&&i)i.focus()}});
+ q("[data-ssadd]").forEach(b=>b.onclick=()=>addSS(b.dataset.ssadd));
+ q("[data-ssin]").forEach(i=>i.onkeydown=ev=>{if(ev.key==="Enter")addSS(i.dataset.ssin)});
+ q("[data-dss]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();delSS(b.dataset.dss,b.dataset.ssid,b.dataset.sc)});
+ q("[data-dsub]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();delSub(b.dataset.dtask,b.dataset.dsub)});
+}
+function ssOf(k,e){return((S.tpl&&S.tpl.xss&&S.tpl.xss[k])||[]).map(x=>[x[0],x[1],2]).concat((((e&&e.xss)||{})[k]||[]).map(x=>[x[0],x[1],1]))}
+function addSS(k){
+ const inp=document.querySelector('#log [data-ssin="'+k+'"]'),l=inp?inp.value.trim():"";
+ if(!l){if(inp)inp.focus();return}
+ const sc=document.querySelector('#log [data-sscope="'+k+'"]'),id="n"+Date.now().toString(36);
+ if(sc&&sc.value==="g"){S.tpl=S.tpl||{};S.tpl.xss=S.tpl.xss||{};S.tpl.xss[k]=(S.tpl.xss[k]||[]).concat([[id,l]])}
+ else{const x=ensure();x.xss=x.xss||{};x.xss[k]=(x.xss[k]||[]).concat([[id,l]])}
+ save();render();
+}
+function delSS(k,id,sc){
+ if(sc==="2"){if(S.tpl&&S.tpl.xss&&S.tpl.xss[k])S.tpl.xss[k]=S.tpl.xss[k].filter(s=>s[0]!==id)}
+ const x=ensure();if(sc!=="2"&&x.xss&&x.xss[k])x.xss[k]=x.xss[k].filter(s=>s[0]!==id);
+ x.done=x.done.filter(i=>i!==k+"."+id);save();render();
+}
+function moveTask(id,dir){
+ const ts=tasksFor(cur.y,cur.m,cur.d),i=ts.findIndex(t=>t.id===id),j=i+dir;
+ if(i<0||j<0||j>=ts.length)return;
+ const x=ensure(),a=ts[i],b=ts[j];x.times=x.times||{};
+ x.order=ts.map(t=>t.id);[x.order[i],x.order[j]]=[x.order[j],x.order[i]];
+ x.times[a.id]=b.time||"";x.times[b.id]=a.time||"";
+ save();render();
+}
+function addTask(){
+ const n=($("newName").value||"").trim();if(!n){$("newName").focus();return}
+ const x=ensure(),id="x"+Date.now().toString(36);
+ x.extra=(x.extra||[]).concat({id,n,p:$("newP").value,time:($("newTime").value||"").trim()});
+ const l=($("newLoc").value||"").trim();if(l){x.loc=x.loc||{};x.loc[id]=l}
+ $("newName").value="";$("newTime").value="";$("newLoc").value="";save();render();$("newName").focus();
+}
+function delTask(id){
+ const x=ensure();x.extra=(x.extra||[]).filter(t=>t.id!==id);
+ if(x.order)x.order=x.order.filter(i=>i!==id);
+ x.done=x.done.filter(i=>i!==id&&!i.startsWith(id+"."));
+ [x.xsub,x.loc,x.times].forEach(o=>{if(o)delete o[id]});
+ Object.keys(x.xss||{}).forEach(k=>{if(k.startsWith(id+"."))delete x.xss[k]});save();render();
+}
+function addSub(id){
+ const inp=document.querySelector('#log [data-sx="'+id+'"]'),l=inp?inp.value.trim():"";
+ if(!l){if(inp)inp.focus();return}
+ const x=ensure();x.xsub=x.xsub||{};x.xsub[id]=(x.xsub[id]||[]).concat([["s"+Date.now().toString(36),l,1]]);save();render();
+}
+function delSub(id,sid){
+ const x=ensure();if(x.xsub&&x.xsub[id])x.xsub[id]=x.xsub[id].filter(s=>s[0]!==sid);
+ if(x.xss)delete x.xss[id+"."+sid];
+ x.done=x.done.filter(i=>i!==id+"."+sid&&!i.startsWith(id+"."+sid+"."));save();render();
+}
+function ensure(){const k=key(cur.y,cur.m,cur.d);if(!S.entries[k])S.entries[k]={done:[],rev:"",cost:"",study:"",work:""};return S.entries[k]}
+
+function renderCharts(){
+ const V=vdays(),n=V.length,gc=gcOn();
+ const vals=[],cum=[];let c=0;
+ V.forEach(v=>{const e=entry(v.y,v.m,v.d);vals.push(pctD(v.y,v.m,v.d));c=r2(c+(e?(+e.rev||0)-costOf(e):0));cum.push(c)});
+ const W=520,H=170,L=34,B=22,pw=W-L-8,ph=H-B-10,bw=pw/n;
+ let s="";
+ [0,50,100].forEach(g=>{const y=10+ph-ph*g/100;s+=`<line x1="${L}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--muted)">${g}</text>`});
+ vals.forEach((v,i)=>{const h=ph*v/100;s+=`<rect x="${L+i*bw+1}" y="${10+ph-h}" width="${Math.max(bw-2,1)}" height="${h}" rx="2" fill="var(--accent)"/>`;if((i+1)%5===0||i===0)s+=`<text x="${L+i*bw+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--muted)">${i+1}</text>`});
+ $("trend").innerHTML=s;
+
+ const tgt=S.target||1,mx=Math.max(tgt,...cum,1),mn=Math.min(0,...cum);
+ const Y=v=>10+ph-ph*(v-mn)/(mx-mn||1),X=i=>L+i*bw+bw/2;
+ let p="";
+ p+=`<line x1="${L}" x2="${W-8}" y1="${Y(tgt)}" y2="${Y(tgt)}" stroke="var(--accent2)" stroke-dasharray="5 4"/><text x="${W-8}" y="${Y(tgt)-4}" font-size="10" text-anchor="end" fill="var(--accent2)">target ${tgt.toLocaleString()}</text>`;
+ p+=`<line x1="${L}" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
+ p+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${cum.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
+ [1,10,20,n].forEach(d=>p+=`<text x="${X(d-1)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--muted)">${d}</text>`);
+ $("profit").innerHTML=p;
+
+ let yc="";const cnt=gc?12:13,bw2=700/cnt,g0=greg(cur.y,cur.m,cur.d),gy=g0.getFullYear();
+ for(let m=0;m<cnt;m++){const D=gc?gcDays(gy,m):ethDays(cur.y,m);let t=0;D.forEach(v=>t+=pctD(v.y,v.m,v.d));const v=Math.round(t/D.length);
+  const h=90*v/100,x=m*bw2+8,hi=gc?m===g0.getMonth():m===cur.m,nm=gc?GM[m]:MONTHS[m];
+  yc+=`<rect x="${x}" y="${105-h}" width="${bw2-16}" height="${h}" rx="3" fill="${hi?"var(--accent2)":"var(--accent)"}"/><text x="${x+(bw2-16)/2}" y="${100-h}" font-size="10" text-anchor="middle" fill="var(--text)">${v}%</text><text x="${x+(bw2-16)/2}" y="128" font-size="10" text-anchor="middle" fill="var(--muted)">${nm}</text>`}
+ $("year-chart").innerHTML=yc;
+}
+
+function tick(){const d=new Date();$("clock").textContent="Live · "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ const t=ethNow(d);$("todayEth").textContent=gcOn()?`Today: ${GMF[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} G.C.`:`Today: ${MONTHS[t.m]} ${t.d}, ${t.y} E.C.`}
+$("year").onchange=()=>{if(gcOn()){const g=greg(cur.y,cur.m,cur.d);gotoGC(+$("year").value,g.getMonth())}else cur.y=+$("year").value;render()};
+$("month").onchange=()=>{if(gcOn())gotoGC(+$("year").value,+$("month").value);else{cur.m=+$("month").value;cur.d=1}render()};
+
+
+const RC={"Spiritual":"#7048e8","Physical":"#e8590c","Finance":"#0f9d58","Intelligence":"#1c7ed6","Social":"#d6336c","MP":"#b78103","MP (General)":"#b78103"};
+const esc=t=>String(t==null?"":t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const gstr=g=>String(g.getDate()).padStart(2,"0")+"/"+String(g.getMonth()+1).padStart(2,"0")+"/"+g.getFullYear();
+function monthStats(V){
+ const n=V.length,el=elapsedOf(V);
+ let rev=0,cost=0,study=0,work=0,perfect=0,sum=0;const pc={};PILLARS.forEach(p=>pc[p]=[0,0]);
+ V.forEach((v,i)=>{const e=entry(v.y,v.m,v.d);
+  if(e){rev+=+e.rev||0;cost+=costOf(e);study+=+e.study||0;work+=+e.work||0}
+  if(i<el){const pct=pctD(v.y,v.m,v.d);sum+=pct;if(pct===100)perfect++;tasksFor(v.y,v.m,v.d).forEach(t=>{if(pc[t.p]){pc[t.p][1]++;if(e&&e.done.includes(t.id))pc[t.p][0]++}})}});
+ return{n,el,avg:el?Math.round(sum/el):0,perfect,rev:r2(rev),cost:r2(cost),net:r2(rev-cost),study:r2(study),work:r2(work),pc};
+}
+const pcp=a=>a[1]?Math.round(a[0]/a[1]*100):0;
+function planRows(m,y,onlyDay){
+ const pl=planOf(m),out=[],pk=y+"-"+m;
+ const add=(p,t,lbl,id)=>{out.push({p,t,lbl,done:!!(S.plan&&S.plan[id])});((S.plansub&&S.plansub[id])||[]).forEach(([sid,sl])=>out.push({p,t:"↳ "+sl,lbl:"",done:!!(S.plan&&S.plan[id+"~"+sid])}))};
+ PL.forEach(p=>{pl[p].forEach((i,x)=>{const occ=(!i.range&&i.ds.length>1)?i.ds:[i.ds[0]||0];
+  occ.forEach(d=>{if(onlyDay&&!(i.range?i.ds.includes(onlyDay):d===onlyDay))return;
+   add(p,i.t,plbl(y,m,i,d),`${pk}|${p}|${x}|${d}`)})});
+  if(!onlyDay)planCustom(pk,p).forEach(([cid,t])=>add(p,t,"Added",`${pk}|${p}|c|${cid}`))});
+ return out;
+}
+function reportHTML(scope){
+ const y=cur.y,m=cur.m,d=cur.d,now=new Date().toLocaleString(),gc=gcOn(),gy=greg(y,m,d).getFullYear();
+ const ft=`<div class="r-ft">MP Monthly · exported ${esc(now)}</div>`;
+ if(scope==="day"){
+  const g=greg(y,m,d),e=entry(y,m,d)||{done:[],rev:"",cost:"",study:"",work:""},ts=tasksFor(y,m,d),dn=ts.filter(t=>e.done.includes(t.id)).length;
+  let h=`<h1>${WDF[g.getDay()]}, ${dlong(y,m,d)}</h1><div class="r-sub">${gc?"":gstr(g)+" · "}${dn} of ${ts.length} tasks done (${ts.length?Math.round(dn/ts.length*100):0}%)</div>`;
+  h+=`<h2>Tasks</h2><table><tr><th style="width:92px">Time</th><th style="width:20px"></th><th>Activity</th><th>Pillar</th></tr>`;
+  ts.forEach(t=>{const c=RC[t.p]||"#555";
+   h+=`<tr style="--c:${c}"><td>${esc(t.time)}</td><td><span class="r-bx${e.done.includes(t.id)?" on":""}"></span></td><td>${esc(t.n)}${t.note?`<div style="color:#666;font-size:10.5px">${esc(t.note)}</div>`:""}${t.loc?`<div style="color:#444;font-size:10.5px">Location: ${esc(t.loc)}</div>`:""}</td><td><span class="r-pl">${t.p}</span></td></tr>`;
+   (t.subs||[]).forEach(([sid,sl])=>{h+=`<tr class="r-sb" style="--c:${c}"><td></td><td><span class="r-bx${e.done.includes(t.id+"."+sid)?" on":""}"></span></td><td colspan="2">${esc(sl)}</td></tr>`;ssOf(t.id+"."+sid,e).forEach(([a2,l2])=>{h+=`<tr class="r-sb" style="--c:${c}"><td></td><td style="padding-left:14px"><span class="r-bx${e.done.includes(t.id+"."+sid+"."+a2)?" on":""}"></span></td><td colspan="2" style="padding-left:14px">${esc(l2)}</td></tr>`})})});
+  h+=`</table>`;
+  const kv=[["Revenue",e.rev!==""&&e.rev!=null?e.rev+" ETB":""],["Cost",costOf(e)?costOf(e)+" ETB":""],["Study hours",e.study],["Work hours",e.work],["Note",e.note],["Daily goal",e.goal],["Other activities",e.other],["Interchanges",e.swap]].filter(r=>r[1]!==""&&r[1]!=null);
+  if(kv.length)h+=`<h2>Numbers and notes</h2><div class="r-kv">${kv.map(r=>`<b>${r[0]}</b><span style="white-space:pre-wrap">${esc(r[1])}</span>`).join("")}</div>`;
+  if((e.spend||[]).length)h+=`<h2>Spending</h2><table>${e.spend.map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${(+x.a).toLocaleString()} ETB</td></tr>`).join("")}<tr style="font-weight:700"><td>Total</td><td class="n">${costOf(e).toLocaleString()} ETB</td></tr></table>`;
+  const dp=dayItems(m,d),hol=holiday(y,m,d);
+  if(dp.length||hol)h+=`<h2>On your calendar</h2><table>${hol?`<tr><td>Holiday</td><td>${esc(hol)}</td></tr>`:""}${dp.map(x=>`<tr style="--c:${RC[x.p]||"#555"}"><td><span class="r-pl">${x.p}</span></td><td>${esc(x.t)}</td></tr>`).join("")}</table>`;
+  return h+ft;
+ }
+ if(scope==="month"){
+  const V=vdays(),st=monthStats(V),g1=V[0].g,gn=V[V.length-1].g;
+  let h=`<h1>${gc?GMF[g1.getMonth()]+" "+g1.getFullYear()+" G.C.":MONTHS[m]+" "+y+" E.C."}</h1><div class="r-sub">${gstr(g1)} to ${gstr(gn)} · ${st.el} days counted</div>`;
+  h+=`<div class="r-st"><div><b>${st.avg}%</b><span>Avg completion</span></div><div><b>${st.perfect}</b><span>Perfect days</span></div><div><b>${st.net.toLocaleString()}</b><span>Net profit (ETB)</span></div><div><b>${st.rev.toLocaleString()} / ${st.cost.toLocaleString()}</b><span>Revenue / cost</span></div><div><b>${st.study} · ${st.work}</b><span>Study · work hours</span></div></div>`;
+  h+=`<h2>Pillar completion</h2><table>${PILLARS.map(p=>`<tr style="--c:${RC[p]}"><td style="width:110px"><span class="r-pl">${p}</span></td><td><span class="r-b"><i style="width:${pcp(st.pc[p])}%;background:${RC[p]}"></i></span></td><td class="n">${pcp(st.pc[p])}%</td></tr>`).join("")}</table>`;
+  h+=`<h2>Day by day</h2><table><tr><th>Day</th><th>Date</th><th>Done</th><th>Completion</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Study</th><th class="n">Work</th><th>Note</th></tr>`;
+  V.forEach(v=>{const e=entry(v.y,v.m,v.d),ts=tasksFor(v.y,v.m,v.d),dn=e?ts.filter(t=>e.done.includes(t.id)).length:0,pct=pctD(v.y,v.m,v.d),g=v.g;
+   h+=`<tr><td>${gc?g.getDate():v.d} ${WD[g.getDay()]}</td><td>${gstr(g)}</td><td>${dn}/${ts.length}</td><td><span class="r-b"><i style="width:${pct}%"></i></span> ${pct}%</td><td class="n">${e&&e.rev!==""?e.rev:""}</td><td class="n">${e&&costOf(e)?costOf(e):""}</td><td class="n">${e&&e.study!==""?e.study:""}</td><td class="n">${e&&e.work!==""?e.work:""}</td><td>${esc((e&&e.note)||holiday(v.y,v.m,v.d))}</td></tr>`});
+  h+=`</table><h2>Month plan by pillar</h2><div class="r-pg">`;
+  const rows=planRows(m,y);
+  PL.forEach(p=>{const rs=rows.filter(r=>r.p===p);if(!rs.length)return;h+=`<div style="--c:${RC[p]}"><h3>${p} · ${rs.filter(r=>r.done).length}/${rs.length}</h3>${rs.map(r=>`<div class="r"><span class="r-bx${r.done?" on":""}"></span><b>${esc(r.lbl)}</b><span>${esc(r.t)}</span></div>`).join("")}</div>`});
+  return h+`</div>`+ft;
+ }
+ // year
+ let h=gc?`<h1>${gy} G.C. year summary</h1><div class="r-sub">All months, January to December</div>`:`<h1>${y} E.C. year summary</h1><div class="r-sub">All months, Meskerem to Pagume</div>`;
+ h+=`<table><tr><th>Month</th><th class="n">Avg</th><th class="n">Perfect</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Net</th><th class="n">Study</th><th class="n">Work</th>${PILLARS.map(p=>`<th class="n" style="color:${RC[p]}">${p.slice(0,4)}</th>`).join("")}</tr>`;
+ let T0={rev:0,cost:0,study:0,work:0,perfect:0,avg:0,k:0};
+ (gc?GMF:MONTHS).forEach((nm,i)=>{const st=monthStats(gc?gcDays(gy,i):ethDays(y,i));if(st.el){T0.avg+=st.avg;T0.k++}T0.rev+=st.rev;T0.cost+=st.cost;T0.study+=st.study;T0.work+=st.work;T0.perfect+=st.perfect;
+  h+=`<tr><td>${nm}</td><td class="n">${st.avg}%</td><td class="n">${st.perfect}</td><td class="n">${st.rev.toLocaleString()}</td><td class="n">${st.cost.toLocaleString()}</td><td class="n">${st.net.toLocaleString()}</td><td class="n">${st.study}</td><td class="n">${st.work}</td>${PILLARS.map(p=>`<td class="n">${pcp(st.pc[p])}%</td>`).join("")}</tr>`});
+ h+=`<tr style="font-weight:700"><td>Year</td><td class="n">${T0.k?Math.round(T0.avg/T0.k):0}%</td><td class="n">${T0.perfect}</td><td class="n">${r2(T0.rev).toLocaleString()}</td><td class="n">${r2(T0.cost).toLocaleString()}</td><td class="n">${r2(T0.rev-T0.cost).toLocaleString()}</td><td class="n">${r2(T0.study)}</td><td class="n">${r2(T0.work)}</td><td colspan="6"></td></tr></table>`;
+ h+=`<div class="r-sub" style="margin-top:8px">Avg and pillar percentages count only days that have already happened. Amounts are in ETB.</div>`;
+ return h+ft;
+}
+function scopeLabel(sc){const g=greg(cur.y,cur.m,cur.d);if(gcOn())return sc==="day"?`${WDF[g.getDay()]}, ${GMF[g.getMonth()]} ${g.getDate()} ${g.getFullYear()}`:sc==="year"?`whole year ${g.getFullYear()}`:`${GMF[g.getMonth()]} ${g.getFullYear()}`;
+ return sc==="day"?`${WDF[g.getDay()]}, ${MONTHS[cur.m]} ${cur.d} ${cur.y}`:sc==="year"?`whole year ${cur.y}`:`${MONTHS[cur.m]} ${cur.y}`}
+function exportName(sc,ext){const g=greg(cur.y,cur.m,cur.d);if(gcOn()){const mn=GMF[g.getMonth()].toLowerCase();return `mp-${g.getFullYear()}-${sc==="year"?"whole-year":sc==="day"?mn+"-"+g.getDate():mn}.${ext}`}
+ return `mp-${cur.y}-${sc==="year"?"whole-year":sc==="day"?MONTH_EN[cur.m].toLowerCase()+"-"+cur.d:MONTH_EN[cur.m].toLowerCase()}.${ext}`}
+function updateExportNote(){$("xnote").textContent=`Exporting: ${scopeLabel($("xscope").value)}. PDF opens the print window (choose “Save as PDF”). If printing is blocked, use “Report file (.html)”, open it and print.`}
+function exportPDF(){
+ const sc=$("xscope").value,old=document.title;
+ $("report").innerHTML=reportHTML(sc);
+ document.title=exportName(sc,"pdf").replace(/\.pdf$/,"");
+ const back=()=>{document.title=old;window.removeEventListener("afterprint",back)};
+ window.addEventListener("afterprint",back);
+ try{window.print()}catch(e){}setTimeout(back,4000);
+}
+function csvCell(v){v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function buildCSV(scope){
+ const gc=gcOn(),y=cur.y,one=scope==="day"?cur.d:0,gy=greg(cur.y,cur.m,cur.d).getFullYear();
+ let days;
+ if(scope==="year")days=[].concat(...(gc?[...Array(12).keys()].map(i=>gcDays(gy,i)):[...Array(13).keys()].map(m=>ethDays(y,m))));
+ else if(scope==="day")days=vdays().filter(v=>v.y===cur.y&&v.m===cur.m&&v.d===cur.d);
+ else days=vdays();
+ const rows=[["Type",gc?"Date (G.C.)":"Ethiopian date",gc?"Date (dd/mm/yyyy)":"Gregorian date","Weekday","Pillar","Activity","Time","Location","Note","Done","Revenue (ETB)","Cost (ETB)","Study hours","Work hours","Day note","Daily goal","Other activities","Interchanges"]];
+ days.forEach(v=>{
+  const{y:vy,m,d,g}=v,e=entry(vy,m,d),ed=gc?GM[g.getMonth()]+" "+g.getDate()+" "+g.getFullYear():MONTHS[m]+" "+d+" "+vy,gs=String(g.getDate()).padStart(2,"0")+"/"+String(g.getMonth()+1).padStart(2,"0")+"/"+g.getFullYear(),wd=WDF[g.getDay()];
+  let first=true;
+  const day=()=>{const r=first&&e?[e.rev,costOf(e),e.study,e.work,e.note||"",e.goal||"",e.other||"",e.swap||""]:["","","","","","","",""];first=false;return r};
+  tasksFor(vy,m,d).forEach(t=>{
+   rows.push(["Task",ed,gs,wd,t.p,t.n,t.time||"",t.loc||"",t.note||"",e&&e.done.includes(t.id)?"Yes":"No",...day()]);
+   (t.subs||[]).forEach(([sid,sl])=>{rows.push(["Sub-step",ed,gs,wd,t.p,sl,"","","",e&&e.done.includes(t.id+"."+sid)?"Yes":"No","","","","","","","",""]);ssOf(t.id+"."+sid,e).forEach(([a2,l2])=>rows.push(["Sub-sub-step",ed,gs,wd,t.p,l2,"","","",e&&e.done.includes(t.id+"."+sid+"."+a2)?"Yes":"No","","","","","","","",""]))})});
+  ((e&&e.spend)||[]).forEach(x=>rows.push(["Spend",ed,gs,wd,"Finance",x.n,"","",x.a+" ETB","","","","","","","","",""]));
+ });
+ (scope==="year"?[...Array(13).keys()]:[cur.m]).forEach(m=>planRows(m,y,one).forEach(r=>rows.push(["Calendar plan",gc?r.lbl:MONTHS[m]+" "+r.lbl+" "+y,"","",r.p,r.t,"","","",r.done?"Yes":"No","","","","","","","",""])));
+ return rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+}
+async function saveFile(name,data,mime){
+ let dl=null;try{if(window.claude&&claude.use)dl=await claude.use("downloads")}catch(e){}
+ if(dl){try{await dl.save({filename:name,data})}catch(e){}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function exportReportFile(){
+ const sc=$("xscope").value,css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+ await saveFile(exportName(sc,"html"),`<!doctype html><html><head><meta charset="utf-8"><title>${exportName(sc,"html")}</title><style>${css}</style><style>body{background:#fff!important;background-image:none!important}.shell{display:none!important}#report{display:block!important;max-width:900px;margin:20px auto;padding:0 16px;color:#111;font:13px/1.4 sans-serif}</style></head><body><div id="report">${reportHTML(sc)}</div></body></html>`,"text/html");
+}
+async function exportData(){const scope=$("xscope").value;await saveFile(exportName(scope,"csv"),"\ufeff"+buildCSV(scope),"text/csv;charset=utf-8")}
+$("lang").value=S.lang||"am";$("lang").onchange=()=>{S.lang=$("lang").value;MONTHS=S.lang==="en"?MONTH_EN:MONTH_AM;save();fillSelectors();render();if(!$("viewInfra").hidden)renderInfra()};
+function runClear(c){
+ if(c==="month"){vdays().forEach(v=>delete S.entries[key(v.y,v.m,v.d)]);save();render();return}
+ const k=key(cur.y,cur.m,cur.d),x=S.entries[k];if(!x)return;
+ if(c==="day")delete S.entries[k];
+ else if(c==="done")x.done=[];
+ else if(c==="nums"){x.rev="";x.cost="";x.study="";x.work="";x.note="";x.goal="";x.other="";x.swap=""}
+ else if(c==="spend")x.spend=[];
+ else if(c==="loc")x.loc={};
+ else if(c==="layout"){delete x.order;delete x.times}
+ else if(c==="added"){
+  const ids=(x.extra||[]).map(t=>t.id),subs=[];
+  Object.keys(x.xsub||{}).forEach(t=>x.xsub[t].forEach(s=>subs.push(t+"."+s[0])));
+  Object.keys(x.xss||{}).forEach(k=>x.xss[k].forEach(s=>subs.push(k+"."+s[0])));
+  x.done=x.done.filter(i=>!subs.includes(i)&&!ids.some(id=>i===id||i.startsWith(id+".")));
+  [x.loc,x.times].forEach(o=>{if(o)ids.forEach(id=>delete o[id])});
+  if(x.order)x.order=x.order.filter(i=>!ids.includes(i));
+  delete x.extra;delete x.xsub;delete x.xss}
+ save();render();
+}
+document.querySelectorAll("#clrMenu [data-c]").forEach(b=>{
+ const label=b.textContent;let t=null;
+ b.onclick=()=>{
+  if(b.dataset.armed){clearTimeout(t);delete b.dataset.armed;b.textContent=label;b.classList.remove("warn");runClear(b.dataset.c);$("clrMenu").open=false;return}
+  b.dataset.armed="1";b.textContent="Tap again to confirm";b.classList.add("warn");
+  t=setTimeout(()=>{delete b.dataset.armed;b.textContent=label;b.classList.remove("warn")},4000)}
+});
+$("newAdd").onclick=addTask;$("newName").onkeydown=ev=>{if(ev.key==="Enter")addTask()};
+$("spAdd").onclick=addSpend;["spName","spAmt"].forEach(i=>$(i).onkeydown=ev=>{if(ev.key==="Enter")addSpend()});
+$("exportCsv").onclick=exportData;$("exportPdf").onclick=exportPDF;$("exportHtml").onclick=exportReportFile;$("xscope").onchange=updateExportNote;
+
+// ================= Infrastructure tracker (from Infrastructure_Dashboard.xlsx) =================
+const INFRA_SEED=[["o","MP and GYAS","a. File and Time","","1. Documentiona and Strategy","done"],["o","MP and GYAS","a. File and Time","","2. Database","done"],["o","MP and GYAS","a. File and Time","","3. Time in GYAS","done"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","1. Houses ◦ Good Interior Design and Contains Multiple Things Designed By Architect Include","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Library’s","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Praying room","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Office","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","• Bedroom","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Shower","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Kitchen and the kitchen will have bbq meal toast","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Outdoor for air and wana gym","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ Car parking","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","◦ USA Dubai and Addis Ababa","todo"],["o","MP and GYAS","b. Home Office Working Space and Living - (Spritual Finace)","","2. Finance - Office","todo"],["o","MP and GYAS","b. Transportation","","1. Motor Buy","todo"],["o","MP and GYAS","b. Transportation","","2. Car Buy","todo"],["o","MP and GYAS","b. Transportation","","3. Cycle or Bike Buy","todo"],["o","MP and GYAS","b. Transportation","","4. Medium Boat","todo"],["o","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","1. Desktop","todo"],["o","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","2. Mobile Phone","todo"],["o","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","3. Laptop Masdgfiya","todo"],["o","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","4. Interent 1 Year and Voice Package","todo"],["o","MP and GYAS","d. Tracking and Dashboard and Reporting Template For All","","1. Excel Based","todo"],["o","MP and GYAS","d. Tracking and Dashboard and Reporting Template For All","","2. Paper Based Form Memoya","todo"],["o","MP and GYAS","d. Legal and Doctor","","1. Legal Documention","todo"],["o","MP and GYAS","d. Legal and Doctor","","2. Lawyer","todo"],["o","MP and GYAS","d. Legal and Doctor","","3. Doctor","todo"],["o","MP and GYAS","f. Temporry Home Rental","","1. Furniture (Table and Role Chair)","todo"],["o","MP and GYAS","f. Temporry Home Rental","","2. Rental Money Annual","todo"],["o","MP and GYAS","f. Temporry Home Rental","","3. Divider","todo"],["o","MP and GYAS","g. Team","","1. Fiance Team","todo"],["o","MP and GYAS","g. Team","","2. Spritual Team","todo"],["o","MP and GYAS","g. Team","","3. Mental and Skill","todo"],["o","MP and GYAS","g. Team","","4. Other","todo"],["o","MP and GYAS","g. Team","","5. Physical","todo"],["o","Spiritual","a. File and Time","","1. Documentiona and Strategy","done"],["o","Spiritual","a. File and Time","","◦ Church Identification Testing and Registration - One Time","todo"],["o","Spiritual","a. File and Time","","◦ Note Taking Software or Book","todo"],["o","Spiritual","a. File and Time","","◦ Find Two Friend","todo"],["o","Spiritual","a. File and Time","","2. Database","todo"],["o","Spiritual","a. File and Time","","3. Time in GYAS","todo"],["o","Spiritual","b. Bible Reading and Praying","","1. Parker","todo"],["o","Spiritual","b. Bible Reading and Praying","","2. Bible","todo"],["o","Spiritual","b. Bible Reading and Praying","","3. Y selot Menbarkakiya - One Time","todo"],["o","Spiritual","c. Church","","1. Meba Money","todo"],["o","Spiritual","c. Church","","2. Transportion Fee , Asrat , Ltechager Mestat","todo"],["o","Spiritual","d. Gospel Speaking","","1. Knowlege and Clear Understanding","todo"],["o","Physical","a. File and Time","","1. Documentiona and Strategy","done"],["o","Physical","a. File and Time","","2. Database","done"],["o","Physical","a. File and Time","","3. Time in GYAS","done"],["o","Physical","b. Fat Losing and Muscle Bulding","","1. Wears","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","◦ Kunta","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","◦ Tuta","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","◦ Maliya","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","◦ Tacketa and Bag","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","2. Loshan","todo"],["o","Physical","b. Fat Losing and Muscle Bulding","","3. Gym Subscription","todo"],["o","Physical","b. Clean and Cool","","1. Shooes 2","todo"],["o","Physical","b. Clean and Cool","","2. Jacket and Shurab","todo"],["o","Physical","b. Clean and Cool","","3. Teeth Brush and Samona","todo"],["o","Physical","b. Clean and Cool","","4. Tsegur Kurt","todo"],["o","Physical","b. Clean and Cool","","5. Shampo","todo"],["o","Physical","b. Clean and Cool","","6. PC Bag","todo"],["o","Physical","b. Clean and Cool","","7. Glass()","todo"],["o","Physical","b. Clean and Cool","","8. Fota lmadrkiya ketatebak behwala","todo"],["o","Physical","c. Health","","1. Clear Documention and Stratgy and Time","todo"],["o","Physical","c. Health","","1. Water eka","todo"],["o","Physical","c. Health","","2. Ters Mastekakel","todo"],["o","Physical","c. Health","","3. Eye Fix","todo"],["o","Physical","c. Health","","4. Saving For Health or Getting Insurance","todo"],["o","Physical","c. Health","","5. Find Two Hospital You Will Be Treated and List of hospital for differnt treatment with there phone and Price","todo"],["o","Intelligence (Mental & Skill)","a. File","","1. Documentiona and Strategy","todo"],["o","Intelligence (Mental & Skill)","a. File","","◦ Location Identification For Car and Having List with Price","todo"],["o","Intelligence (Mental & Skill)","a. File","","2. Database","todo"],["o","Intelligence (Mental & Skill)","a. File","","3. Time in GYAS","todo"],["o","Intelligence (Mental & Skill)","b. Bike and Motor","","1. Train Bike","todo"],["o","Intelligence (Mental & Skill)","b. Bike and Motor","","2. Train Motor and Get Licence","todo"],["o","Intelligence (Mental & Skill)","c. Car","","1. Train and Get Licence","todo"],["o","Intelligence (Mental & Skill)","d. Fighting (Oral Physical and Other )","","1. Clear Documention and Stratgy and Time","todo"],["o","Intelligence (Mental & Skill)","d. Fighting (Oral Physical and Other )","","2. Practice Well","todo"],["o","Intelligence (Mental & Skill)","e. Mp University (Soft Skill and Maintenance )","","1. Clear Documention and Stratgy and Time","todo"],["o","Intelligence (Mental & Skill)","e. Mp University (Soft Skill and Maintenance )","","2. Preactice Well","todo"],["o","Social","a. File","","1. Documentiona and Strategy","todo"],["o","Social","a. File","","• Location Identification Travel and Park","todo"],["o","Social","a. File","","◦ Location Identification For Car and Having List with Price","todo"],["o","Social","a. File","","2. Database","todo"],["o","Social","a. File","","3. Time in GYAS","todo"],["o","Social","b. Wana","","Wears","todo"],["o","Social","b. Wana","","Wana Glass","todo"],["o","Social","b. Wana","","Kunta","todo"],["o","Social","b. Wana","","Cap","todo"],["o","Social","c. Football","","1 Tacketa","todo"],["o","Social","c. Football","","Maliya","todo"],["o","Social","c. Football","","Bag","done"],["o","Social","c. Football","","Practicte","todo"],["o","Social","d. Vaction and Park, Swimming","","1. Find All places and put on Excel List including There Price on Country","todo"],["o","Social","d. Vaction and Park, Swimming","","2. Practice 1 Time at Least and Adjust plan","todo"],["o","Landing Page","General","","1. Beautifying Page","todo"],["o","Landing Page","General","","2. Video Prepartion","todo"],["o","Landing Page","General","","3. Beautification","todo"],["o","Landing Page","General","","Finance","todo"],["o","Finance","a. File and Time","","1. Documentiona and Strategy","done"],["o","Finance","a. File and Time","","2. Database","todo"],["o","Finance","a. File and Time","","3. Time in GYAS","todo"],["o","Finance","Employment & Freelance","","1. JSFN Documention","todo"],["o","Finance","Employment & Freelance","","2. JSFN Checklist","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","1. MVP","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","2. Report Template","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","2. Office","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","3. Founder","done"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","4. Strategic (Executive)","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","5. Finance","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","6. Sales","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","7. Marketing","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","8. Creative","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","9. Opertion","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","10. Human Resource","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","11. Infromation Technology","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","12. Customer Service","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","13. Legal","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","14. Sanitation","todo"],["o","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","15. Secutiry","todo"],["o","Finance","Self Employed","Forex Trading","1. Paper For Checklist","todo"],["o","Finance","Self Employed","Forex Trading","2. Excel For Checklist","todo"],["o","Finance","Self Employed","Forex Trading","3. Sam","todo"],["o","Finance","Dropshipping","","General","todo"],["o","Finance","General","","Investment and Asset Buidling","todo"],["o","Flight to Earth","General","","1. Documention and DatabaseIncluding Dashboard","todo"],["o","Flight to Earth","General","","2. Orginal Tempo","done"],["o","Flight to Earth","General","","3. Fayida Fix","done"],["o","Flight to Earth","General","","4. Renewed Passport","done"],["o","Flight to Earth","General","","5. Budget","todo"],["o","Flight to Earth","General","","6. Travel History","todo"],["o","Flight to Earth","Education","","1. Education List By Each Country and By Followup on Excel There is on Notion","todo"],["o","Flight to Earth","Tourist","","1. put list of Tourism Distnication","todo"],["o","Flight to Earth","Work Visa","","1. Institution List Which Gives","todo"],["o","Flight to Earth","Work Visa","","2. Acceptance Letter","todo"],["o","Flight to Earth","Work Visa","","3. Institution Visa","todo"],["o","Flight to Earth","Work Visa","","Europe","todo"],["o","Flight to Earth","Work Visa","","USA","todo"],["r","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","1. Desktop",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","2. Mobile Phone",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","3. Laptop Masdgfiya",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","c. Communication , Entirtement and Working EquIpment","","4. Interent 1 Year and Voice Package",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","f. Temporry Home Rental","","1. Furniture (Table and Role Chair)",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","f. Temporry Home Rental","","2. Rental Money Annual",["todo","todo","todo","todo","todo"]],["r","MP and GYAS","f. Temporry Home Rental","","3. Divider",["todo","todo","todo","todo","todo"]],["r","Spiritual","General","","a. File and Time",["done","todo","todo","todo","todo"]],["r","Spiritual","b. Bible Reading and Praying","","1. Parker",["todo","todo","todo","todo","todo"]],["r","Spiritual","b. Bible Reading and Praying","","2. Bible",["todo","todo","todo","todo","todo"]],["r","Spiritual","b. Bible Reading and Praying","","3. Y selot Menbarkakiya - One Time",["todo","todo","todo","todo","todo"]],["r","Spiritual","c. Church","","1. Meba Money",["todo","todo","todo","todo","todo"]],["r","Spiritual","c. Church","","2. Transportion Fee , Asrat , Ltechager Mestat",["todo","todo","todo","todo","todo"]],["r","Spiritual","d. Gospel Speaking","","1. Knowlege and Clear Understanding",["todo","todo","todo","todo","todo"]],["r","Spiritual","General","","e. Naty Foundation",["done","todo","todo","todo","todo"]],["r","Physical","General","","Pillar overall",["done","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","1. Wears ◦ Kunta",["todo","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","◦ Tuta",["todo","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","◦ Maliya",["todo","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","◦ Tacketa and Bag",["todo","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","2. Loshan",["todo","todo","todo","todo","todo"]],["r","Physical","b. Fat Losing and Muscle Bulding","","3. Gym Subscription",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","1. Shooes 2",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","2. Jacket and Shurab",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","3. Teeth Brush and Samona",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","4. Tsegur Kurt",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","5. Shampo",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","6. PC Bag",["todo","todo","todo","todo","todo"]],["r","Physical","b. Clean and Cool","","7. Glass()",["todo","todo","todo","todo","todo"]],["r","Physical","c. Health","","1. Clear Documention and Stratgy and Time",["todo","todo","todo","todo","todo"]],["r","Physical","c. Health","","2. Ters Mastekakel",["todo","todo","todo","todo","todo"]],["r","Physical","c. Health","","3. Eye Fix",["todo","todo","todo","todo","todo"]],["r","Physical","c. Health","","4. Saving For Health or Getting Insurance",["todo","todo","todo","todo","todo"]],["r","Physical","c. Health","","5. Find Two Hospital You Will Be Treated and List of hospital for differnt treatment with there phone and Price",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","General","","a. File",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","b. Bike and Motor","","1. Train Bike",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","General","","c. Car",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","d. Fighting (Oral Physical and Other )","","1. Clear Documention and Stratgy and Time",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","General","","e. Mp University (Soft Skill and Maintenance )",["todo","todo","todo","todo","todo"]],["r","Intelligence (Mental & Skill)","e. Mp University (Soft Skill and Maintenance )","","2. Preactice Well",["todo","todo","todo","todo","todo"]],["r","Other","General","","a. File",["todo","todo","todo","todo","todo"]],["r","Other","b. Wana","","Wears",["todo","todo","todo","todo","todo"]],["r","Other","b. Wana","","Wana Glass",["todo","todo","todo","todo","todo"]],["r","Other","b. Wana","","Kunta",["todo","todo","todo","todo","todo"]],["r","Other","b. Wana","","Cap",["todo","todo","todo","todo","todo"]],["r","Other","b. Wana","","Wana Subscription",["todo","todo","todo","todo","todo"]],["r","Other","c. Football","","1 Tacketa",["todo","todo","todo","todo","todo"]],["r","Other","c. Football","","Maliya",["todo","todo","todo","todo","todo"]],["r","Other","c. Football","","Bag",["todo","todo","todo","todo","todo"]],["r","Other","c. Football","","Football Subscription",["todo","todo","todo","todo","todo"]],["r","Other","d. Vaction and Park, Swimming","","1. Find All places and put on Excel List including There Price on Country",["todo","todo","todo","todo","todo"]],["r","Other","d. Vaction and Park, Swimming","","2. Practice 1 Time at Least and Adjust plan",["todo","todo","todo","todo","todo"]],["r","Landing Page","General","","Pillar overall",["todo","todo","todo","todo","todo"]],["r","Finance","Employment","","1. Budget",["todo","done","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 3. Founder","1. Wear",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 3. Founder","2. Pc Bag",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 3. Founder","4. Annual Accomdationa and Transporttion",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 4. Strategic (Executive)","1. Annual Budget",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 5. Finance","1. Annual Budget Runway (Payroll, Tax , Opertional)",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 6. Sales","1. Annual Budget",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","1. Freelance",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","2. SMM and Campaigns",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","• Studio",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","• Gimbal",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","• Lighting",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","• Background",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","3. Phyiscal Marketing",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","4. Content and Campaign",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 7. Marketing","5. Migration",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 8. Creative","1. Good Desktop and Tabel",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 9. Opertion","1. Lifecycle Diagram",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 9. Opertion","2",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 10. Human Resource","1. Team For Each Depertment",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 10. Human Resource","2. Communciation Tools",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 10. Human Resource","3. Training Tools and Resources",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 10. Human Resource","4. Signing Agreements",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 11. Infromation Technology","1. Hard Disk",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 11. Infromation Technology","2. Desktop 2",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel)","12. Customer Service",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 13. Legal","1. Licence and Registration",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 14. Sanitation","1. Matregiya",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 14. Sanitation","2. Mewalwayia",["todo","todo","todo","todo","todo"]],["r","Finance","Buisness","b. General Buisness (TD,DS,Agriculture,Hotel) › 15. Secutiry","1. Securirty Camera",["todo","todo","todo","todo","todo"]],["r","Finance","Self Employed","Forex Trading","1. Paper For Checklist",["todo","todo","todo","todo","todo"]],["r","Finance","Self Employed","Forex Trading","2. Excel For Checklist",["todo","todo","todo","todo","todo"]],["r","Finance","Self Employed","Forex Trading","3. Sam",["todo","todo","todo","todo","todo"]],["r","Finance","Dropshipping","","General",["todo","todo","todo","todo","todo"]],["r","Finance","General","","Investment and Asset Buidling",["todo","todo","todo","todo","todo"]],["r","Flight to Earth","General","","General",["todo","todo","todo","todo","todo"]],["r","Flight to Earth","General","","Education",["todo","todo","todo","todo","todo"]],["r","Flight to Earth","General","","Tourist",["todo","todo","todo","todo","todo"]],["r","Flight to Earth","Work Visa","","Europe",["todo","todo","todo","todo","todo"]],["r","Flight to Earth","Work Visa","","USA",["todo","todo","todo","todo","todo"]]];
+const STK=["todo","prog","done","block"],STI={todo:"⬜",prog:"🔄",done:"✅",block:"❌"},STN={todo:"Not started",prog:"In progress",done:"Done",block:"Blocked"};
+const IPORD=["MP and GYAS","Spiritual","Physical","Intelligence (Mental & Skill)","Finance","Social"];
+const IPC={"MP and GYAS":"--mp","Spiritual":"--spi","Physical":"--phy","Intelligence (Mental & Skill)":"--int","Finance":"--fin","Social":"--soc"};
+const ipc=p=>IPC[p]||"--muted",RK=["Annual","Q1","Q2","Q3","Q4"],ipct=(a,b)=>b?Math.round(a/b*100):0,nxt=s=>STK[(STK.indexOf(s)+1)%4];
+const qLab=i=>gcOn()?["≈ Sep 11 – Dec 9","≈ Dec 10 – Mar 9","≈ Mar 10 – Jun 7","≈ Jun 8 – Sep 5"][i]:["መስከረም – ህዳር","ታህሳስ – የካቲት","መጋቢት – ግንቦት","ሰኔ – ነሃሴ"][i];
+let infT="o",infArm=null,infArmT=null;const infOpen=new Set(),infX=new Set();
+function infraSeed(){return INFRA_SEED.map((a,i)=>a[0]==="o"?{id:"o"+(i+1),t:"o",p:a[1],c:a[2],g:a[3],n:a[4],s:a[5]||"todo",b:"",ql:"",kr:""}:{id:"r"+(i+1),t:"r",p:a[1],c:a[2],g:a[3],n:a[4],r:a[5].map(x=>x||"todo"),b:""})}
+function infItems(){if(!S.infra||!Array.isArray(S.infra.items)){S.infra={items:infraSeed()};save()}return S.infra.items}
+function infPillars(){const s=new Set(infItems().map(i=>i.p));return[...IPORD.filter(p=>s.has(p)),...[...s].filter(p=>!IPORD.includes(p))]}
+const infSt=i=>i.t==="o"?[i.s]:i.r;
+function infAgg(t){
+ const by={};
+ infItems().filter(i=>i.t===t).forEach(i=>{const a=by[i.p]=by[i.p]||{n:0,b:0,d:[0,0,0,0,0],pr:0,bl:0},s=infSt(i);
+  a.n++;a.b+=+i.b||0;s.forEach((x,k)=>{if(x==="done")a.d[k]++});if(s.includes("prog"))a.pr++;if(s.includes("block"))a.bl++});
+ return by}
+function renderInfraSummary(){
+ const o=infT==="o",by=infAgg(infT),ps=infPillars().filter(p=>by[p]);
+ const TT={n:0,b:0,d:[0,0,0,0,0],pr:0,bl:0};ps.forEach(p=>{const a=by[p];TT.n+=a.n;TT.b+=a.b;TT.pr+=a.pr;TT.bl+=a.bl;a.d.forEach((v,k)=>TT.d[k]+=v)});
+ const cq=Math.min(Math.floor(Math.min(T.m,11)/3),3)+1,bud=r2(TT.b).toLocaleString();
+ const k=o?[["Total items",TT.n,"one-time setup"],["Completed",TT.d[0],"marked ✅"],["% complete",ipct(TT.d[0],TT.n)+"%","of all items"],["In progress",TT.pr,"marked 🔄"],["Blocked",TT.bl,"marked ❌"],["Budget identified",bud+" ETB","sum of budgets"]]
+  :[["Total items",TT.n,"recurring"],["Annual done",TT.d[0],ipct(TT.d[0],TT.n)+"% of items"],["Q"+cq+" (now) done",TT.d[cq],ipct(TT.d[cq],TT.n)+"% · "+qLab(cq-1)],["In progress",TT.pr,"any period"],["Blocked",TT.bl,"any period"],["Budget (annual)",bud+" ETB","sum of budgets"]];
+ $("infKpis").innerHTML=k.map(x=>`<div class="st"><b>${x[1]}</b><span>${x[0]}</span><small>${x[2]}</small></div>`).join("");
+ const row=(p,a,tot)=>`<tr${tot?' class="tot"':""} style="--pc:var(${tot?"--accent":ipc(p)})"><td><span class="pl"><i></i>${esc(p)}</span></td><td class="n">${r2(a.b).toLocaleString()}</td><td class="n">${a.n}</td>`+(o?`<td class="n">${a.d[0]}</td><td><span class="mini"><i style="width:${ipct(a.d[0],a.n)}%"></i></span>${ipct(a.d[0],a.n)}%</td>`:[0,1,2,3,4].map(j=>`<td class="n">${a.d[j]}${j===0?` <span class="sub">(${ipct(a.d[0],a.n)}%)</span>`:""}</td>`).join(""))+`</tr>`;
+ $("infPillTitle").textContent=o?"One-time: tracking by pillar":"Recurring: tracking by pillar (annual + quarters)";
+ $("infPill").innerHTML=`<tr><th>Pillar</th><th class="n">Budget</th><th class="n">Items</th>${o?'<th class="n">Done</th><th>% complete</th>':RK.map((r,j)=>`<th class="n" title="${j?qLab(j-1):"Whole year"}">${j?r+" done":"Annual done"}</th>`).join("")}</tr>`+ps.map(p=>row(p,by[p])).join("")+row("TOTAL",TT,1);
+}
+function infFiltered(){
+ const q=$("infQ").value.trim().toLowerCase(),fp=$("infP").value,fs=$("infS").value;
+ return infItems().filter(i=>i.t===infT&&(!fp||i.p===fp)&&(!fs||infSt(i).includes(fs))&&(!q||(i.n+" "+i.c+" "+i.g+" "+i.p).toLowerCase().includes(q)));
+}
+function itemHTML(i){
+ const o=i.t==="o",x=infX.has(i.id),sd=infSt(i)[0];
+ let h=`<div class="ii${sd==="done"?" done":""}"><div class="ii-h${o?"":" nb"}">`;
+ if(o)h+=`<button class="stb" data-st="${i.id}" data-s="${i.s}" title="${STN[i.s]} (tap to change)" aria-label="Status: ${STN[i.s]}">${STI[i.s]}</button>`;
+ h+=`<div class="ii-n"><b>${esc(i.n)}</b>${i.g?`<span class="sub">${esc(i.g)}</span>`:""}</div><input class="bud" type="number" min="0" step="any" data-bud="${i.id}" value="${i.b===""||i.b==null?"":+i.b}" placeholder="Budget ETB" aria-label="Budget in ETB"><button class="rm" data-more="${i.id}" aria-label="More options">${x?"▴":"⋯"}</button></div>`;
+ if(!o)h+=`<div class="chips">${RK.map((k,j)=>`<button class="chip stb" data-r="${i.id}|${j}" data-s="${i.r[j]}" title="${j?qLab(j-1):"Whole year"}: ${STN[i.r[j]]}" aria-label="${k}: ${STN[i.r[j]]}">${STI[i.r[j]]} ${j?"Q"+j:"Annual"}</button>`).join("")}</div>`;
+ if(x)h+=`<div class="ii-x">${o?`<label><span class="fl">Quality</span><select data-ql="${i.id}"><option value=""></option>${["Low","Medium","High"].map(q=>`<option${i.ql===q?" selected":""}>${q}</option>`).join("")}</select></label><label><span class="fl">Key result</span><input data-kr="${i.id}" value="${escA(i.kr||"")}" maxlength="160"></label>`:""}<label><span class="fl">Item name</span><input data-nm="${i.id}" value="${escA(i.n)}" maxlength="140"></label><label><span class="fl">Sub category</span><input data-cat="${i.id}" value="${escA(i.c)}" maxlength="120"></label><button class="rm dng" data-del="${i.id}">${infArm===i.id?"Tap again to delete":"🗑 Delete this item"}</button></div>`;
+ return h+`</div>`;
+}
+function renderInfraList(){
+ const items=infFiltered(),force=!!($("infQ").value.trim()||$("infP").value||$("infS").value);
+ let h="";
+ infPillars().forEach(p=>{
+  const L=items.filter(i=>i.p===p);if(!L.length)return;
+  const all=infItems().filter(i=>i.t===infT&&i.p===p),dn=all.filter(i=>infSt(i)[0]==="done").length,open=infOpen.has(p)||force;
+  h+=`<div class="ig" style="--pc:var(${ipc(p)})"><button class="ig-h" data-pill="${escA(p)}" aria-expanded="${open}"><span>${open?"▾":"▸"}</span><span>${esc(p)}</span><span class="cnt">${dn}/${all.length} · ${ipct(dn,all.length)}%</span></button>`;
+  if(open){const cats=[],cm={};L.forEach(i=>{if(!cm[i.c]){cm[i.c]=[];cats.push(i.c)}cm[i.c].push(i)});cats.forEach(c=>{h+=`<div class="ig-c">${esc(c)}</div>`+cm[c].map(itemHTML).join("")})}
+  h+=`</div>`});
+ $("infList").innerHTML=h||'<div class="sub">No items match.</div>';
+}
+function renderInfra(){
+ const o=infT==="o";
+ document.querySelectorAll("#infType button").forEach(b=>b.classList.toggle("on",b.dataset.t===infT));
+ $("infNote").textContent=o?"One-time setup and purchases. Tap a status to cycle ⬜ → 🔄 → ✅ → ❌, and enter a budget for each item.":`Recurring items are tracked for the year and per Ethiopian quarter: Q1 ${qLab(0)} · Q2 ${qLab(1)} · Q3 ${qLab(2)} · Q4 ${qLab(3)}.`;
+ const cv=$("infP").value,ps=infPillars();
+ $("infP").innerHTML='<option value="">All pillars</option>'+ps.map(p=>`<option value="${escA(p)}">${esc(p)}</option>`).join("");$("infP").value=ps.includes(cv)?cv:"";
+ $("infPL").innerHTML=ps.map(p=>`<option value="${escA(p)}">`).join("");
+ renderInfraSummary();renderInfraList();
+}
+function closeSb(){document.body.classList.remove("sb-open")}
+function showView(v){
+ const inf=v==="infra",gl=v==="goals";
+ $("viewDaily").hidden=inf||gl;$("viewInfra").hidden=!inf;$("viewGoals").hidden=!gl;
+ document.body.classList.toggle("v-infra",inf);document.body.classList.toggle("v-goals",gl);
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(inf)renderInfra();if(gl)renderGoals();
+ closeSb();$("mTitle").textContent=inf?"Infrastructure":gl?"Goals · OKR":"Daily · "+$("heroMonth").textContent;
+ try{history.replaceState(null,"","#"+v)}catch(e){}
+ try{window.scrollTo(0,0)}catch(e){}
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
+const openSb=()=>document.body.classList.add("sb-open");
+$("sbOpen").onclick=openSb;$("mTitle").onclick=openSb;$("sbBack").onclick=closeSb;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSb()});
+$("sbar").addEventListener("change",e=>{if(["year","month","lang"].includes(e.target.id))closeSb()});
+function setCollapsed(v){S.sbHide=!!v;save();document.body.classList.toggle("sb-hide",!!v)}
+$("sbClose").onclick=()=>{if(window.innerWidth<=860)closeSb();else setCollapsed(true)};
+$("sbShow").onclick=()=>setCollapsed(false);
+document.body.classList.toggle("sb-hide",!!S.sbHide);
+document.querySelectorAll("#infType button").forEach(b=>b.onclick=()=>{infT=b.dataset.t;renderInfra()});
+["infQ","infP","infS"].forEach(id=>$(id).oninput=renderInfraList);
+$("infP").onchange=renderInfraList;$("infS").onchange=renderInfraList;
+$("infAddBtn").onclick=()=>{const a=$("infAdd");a.hidden=!a.hidden;if(!a.hidden){if(!$("infNP").value)$("infNP").value=$("infP").value||"";$("infNN").focus()}};
+function infAdd(){
+ const n=$("infNN").value.trim(),p=$("infNP").value.trim()||"Other";
+ if(!n){$("infNN").focus();return}
+ const b=$("infNB").value,base={id:"u"+Date.now().toString(36),t:infT,p,c:$("infNC").value.trim()||"General",g:$("infNG").value.trim(),n,b:b===""?"":+b};
+ infItems().push(infT==="o"?Object.assign(base,{s:"todo",ql:"",kr:""}):Object.assign(base,{r:["todo","todo","todo","todo","todo"]}));
+ infOpen.add(p);["infNN","infNC","infNG","infNB"].forEach(id=>$(id).value="");save();renderInfra();$("infNN").focus();
+}
+$("infNAdd").onclick=infAdd;$("infNN").onkeydown=ev=>{if(ev.key==="Enter")infAdd()};
+$("infList").onclick=ev=>{
+ const t=ev.target.closest("button");if(!t)return;
+ const d=t.dataset,it=id=>infItems().find(i=>i.id===id);
+ if(d.pill){infOpen.has(d.pill)?infOpen.delete(d.pill):infOpen.add(d.pill);renderInfraList();return}
+ if(d.st){const i=it(d.st);if(i){i.s=nxt(i.s);if(i.s==="done")i.dd=isoD(new Date());else delete i.dd;save();renderInfraSummary();renderInfraList()}return}
+ if(d.r){const[id,k]=d.r.split("|"),i=it(id);if(i){i.r[+k]=nxt(i.r[+k]);save();renderInfraSummary();renderInfraList()}return}
+ if(d.more){infX.has(d.more)?infX.delete(d.more):infX.add(d.more);renderInfraList();return}
+ if(d.del){
+  if(infArm===d.del){clearTimeout(infArmT);infArm=null;S.infra.items=infItems().filter(i=>i.id!==d.del);infX.delete(d.del);save();renderInfra();return}
+  infArm=d.del;clearTimeout(infArmT);infArmT=setTimeout(()=>{infArm=null;renderInfraList()},3500);renderInfraList();
+ }
+};
+$("infList").oninput=ev=>{const e=ev.target;if(e.dataset&&e.dataset.bud!==undefined){const i=infItems().find(x=>x.id===e.dataset.bud);if(i){i.b=e.value===""?"":+e.value;save();renderInfraSummary()}}};
+$("infList").onchange=ev=>{
+ const e=ev.target,d=e.dataset||{},f=id=>infItems().find(i=>i.id===id);
+ if(d.ql){const i=f(d.ql);if(i){i.ql=e.value;save()}}
+ else if(d.kr){const i=f(d.kr);if(i){i.kr=e.value;save()}}
+ else if(d.nm){const i=f(d.nm);if(i&&e.value.trim()){i.n=e.value.trim();save();renderInfraList()}}
+ else if(d.cat){const i=f(d.cat);if(i){i.c=e.value.trim()||"General";save();renderInfraList()}}
+};
+$("infCsv").onclick=async()=>{
+ const rows=[["Type","Pillar","Sub category","Group","Item","Status / Annual","Q1","Q2","Q3","Q4","Budget (ETB)","Quality","Key result"]];
+ infItems().forEach(i=>{const s=i.t==="o"?[i.s,"","","",""]:i.r;rows.push([i.t==="o"?"One-Time":"Recurring",i.p,i.c,i.g,i.n,...s.map(x=>x?STN[x]:""),i.b,i.ql||"",i.kr||""])});
+ await saveFile("mp-infrastructure.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+};
+(function(){const b=$("infReset"),l=b.textContent;let t=null;
+ b.onclick=()=>{
+  if(b.dataset.armed){clearTimeout(t);delete b.dataset.armed;b.textContent=l;b.classList.remove("warn");S.infra={items:infraSeed()};save();infOpen.clear();infX.clear();renderInfra();return}
+  b.dataset.armed="1";b.textContent="Tap again: this erases your edits";b.classList.add("warn");
+  t=setTimeout(()=>{delete b.dataset.armed;b.textContent=l;b.classList.remove("warn")},4000)}})();
+window.addEventListener("hashchange",()=>showView(hv()));
+
+
+// ================= Goals (OKR): monthly objectives + 5-year strategic plan =================
+const hv=()=>{const h=typeof location!=="undefined"?location.hash:"";return h==="#infra"?"infra":h==="#goals"?"goals":"daily"};
+let gTab="p",gSY=-1,gTm=null;
+const nf=n=>r2(n).toLocaleString(),gid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+function okr(){const o=S.okr=S.okr||{};if(!o.start)o.start=T.y;if(typeof o.vision!=="string")o.vision="";o.strat=o.strat||[];o.monthly=o.monthly||{};return o}
+// A month is stored under the Ethiopian month that contains the 1st day of the month shown (same data in both calendars)
+function okrKey(){if(gcOn()){const g=greg(cur.y,cur.m,cur.d),e=ethNow(new Date(g.getFullYear(),g.getMonth(),1));return e.y+"-"+e.m}return cur.y+"-"+cur.m}
+function prevKey(){if(gcOn()){const g=greg(cur.y,cur.m,cur.d),e=ethNow(new Date(g.getFullYear(),g.getMonth()-1,1));return e.y+"-"+e.m}let m=cur.m-1,y=cur.y;if(m<0){m=12;y--}return y+"-"+m}
+function okrLabel(){if(gcOn()){const g=greg(cur.y,cur.m,cur.d);return GMF[g.getMonth()]+" "+g.getFullYear()+" G.C."}return MONTHS[cur.m]+" "+cur.y+" E.C."}
+function mLabelKey(y,m){if(!gcOn())return MONTHS[m];const d=greg(y,m,1),f=new Date(d.getFullYear(),d.getMonth()+1,1);return f<=greg(y,m,daysIn(y,m))?GM[f.getMonth()]:"Pagume"}
+function syLabel(i){const ey=okr().start+i;return gcOn()?ey+7+"/"+String(ey+8).slice(-2):ey+" E.C."}
+function gShift(d){
+ if(gcOn()){const g=greg(cur.y,cur.m,cur.d),n=new Date(g.getFullYear(),g.getMonth()+d,1);gotoGC(n.getFullYear(),n.getMonth())}
+ else{let m=cur.m+d,y=cur.y;if(m<0){m=12;y--}else if(m>12){m=0;y++}cur.y=y;cur.m=m;cur.d=1}
+ render();
+}
+const krScore=k=>{const t=+k.target;if(!(t>0))return null;if(k.actual===""||k.actual==null)return 0;return Math.max(0,Math.min(100,Math.round((+k.actual||0)/t*100)))};
+const objScore=ob=>{const s=ob.krs.map(krScore).filter(x=>x!==null);return s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length):null};
+const monthScore=l=>{const s=l.map(objScore).filter(x=>x!==null);return s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length):null};
+const spct=(a,t)=>t>0&&a!=null?Math.min(100,Math.round(a/t*100)):0;
+const pOpts=sel=>IPORD.map(p=>`<option${p===sel?" selected":""}>${esc(p)}</option>`).join("");
+// ---- strategic roll-up from linked monthly key results
+function gLinked(){const L={},o=okr();Object.keys(o.monthly).forEach(key=>o.monthly[key].forEach(ob=>ob.krs.forEach(k=>{if(k.link&&k.actual!==""&&k.actual!=null){L[k.link]=L[k.link]||{};L[k.link][key]=(L[k.link][key]||0)+(+k.actual||0)}})));return L}
+const sMonth=(L,sk,y,m)=>{const v=L[sk.id]&&L[sk.id][y+"-"+m];return v==null?null:v};
+function sYear(L,sk,yi){const y=okr().start+yi;let sum=null,last=null;for(let m=0;m<13;m++){const v=sMonth(L,sk,y,m);if(v!=null){sum=(sum||0)+v;last=v}}return sk.agg==="last"?last:sum}
+function sTotal(L,sk){let a=0,tt=0,last=null;for(let i=0;i<5;i++){const ya=sYear(L,sk,i);if(ya!=null){a+=ya;last=ya}tt+=+sk.y[i]||0}
+ if(sk.agg==="last"){const tg=[...sk.y].reverse().map(Number).find(x=>x>0)||0;return spct(last,tg)}return spct(a,tt)}
+function mTarget(sk,yi,m){const t=+sk.y[yi]||0;if(sk.agg!=="last")return m<12?t/12:0;const prev=yi===0?(+sk.base||0):(+sk.y[yi-1]||0);return prev+(t-prev)*Math.min(m+1,12)/12}
+// ---- finders
+const gList=l=>l==="s"?okr().strat:(okr().monthly[okrKey()]=okr().monthly[okrKey()]||[]);
+const gOb=(id,l)=>gList(l).find(x=>x.id===id),gKr=(oid,kid,l)=>{const ob=gOb(oid,l);return ob&&ob.krs.find(k=>k.id===kid)};
+// ---- builders
+const gAddForm=l=>`<div class="gadd"><select id="gNP${l}" aria-label="Pillar">${pOpts("")}</select><input id="gNO${l}" data-newo="${l}" placeholder="${l==="m"?"Objective for this month, e.g. Build a strong income base":"Strategic objective, e.g. Financial independence"}" maxlength="140" aria-label="Objective"><button class="pri" data-addo="${l}">＋ Add objective</button></div>`;
+const gObHead=(ob,l,sc)=>`<div class="ob-h"><span class="tagp">${esc(ob.pillar)}</span><input class="ot" data-f="ot" data-l="${l}" data-o="${ob.id}" value="${escA(ob.o)}" maxlength="140" aria-label="Objective"><span class="sc" data-os="${ob.id}">${sc==null?"–":sc+"%"}</span><button class="rm" data-delo="${ob.id}" data-lvl="${l}" title="Delete objective">🗑</button></div>`;
+const gAddKr=(ob,l)=>`<div class="gadd2"><input data-newk="${ob.id}" data-lvl="${l}" placeholder="+ Add a key result (measurable)" maxlength="140" aria-label="New key result"><button data-addk="${ob.id}" data-lvl="${l}">Add</button></div>`;
+const gEmpty=t=>`<div class="sub" style="padding:10px 2px">${t}</div>`;
+function gMonthHTML(){
+ const o=okr(),key=okrKey(),list=o.monthly[key]||[],ms=monthScore(list),ky=+key.split("-")[0],yi=ky-o.start;
+ const nk=list.reduce((a,b)=>a+b.krs.length,0),on=list.reduce((a,b)=>a+b.krs.filter(k=>krScore(k)>=70).length,0),prev=(o.monthly[prevKey()]||[]).length;
+ const sk=o.strat.flatMap(s=>s.krs.map(k=>[k.id,s.pillar+" · "+k.t]));
+ let h=`<div class="card" style="margin-bottom:12px"><div class="mnav"><button data-shift="-1" aria-label="Previous month">«</button><h2 style="margin:0;flex:1;text-align:center">${esc(okrLabel())}</h2><button data-shift="1" aria-label="Next month">»</button></div><div class="sub" style="text-align:center;margin-top:4px">${yi>=0&&yi<5?`Counts toward Year ${yi+1} of the 5-year plan (${esc(syLabel(yi))})`:"Outside the 5-year plan window"}</div></div>`;
+ h+=`<div class="stats"><div class="st"><b id="gMS">${ms==null?"–":ms+"%"}</b><span>Month OKR score</span><small>average of objectives</small></div><div class="st"><b>${list.length}</b><span>Objectives</span><small>this month</small></div><div class="st"><b>${nk}</b><span>Key results</span><small>${on} on track (70%+)</small></div></div>`;
+ h+=`<div class="card"><h2>Objectives and key results</h2>${gAddForm("m")}`;
+ if(!list.length&&prev)h+=`<div style="margin-bottom:12px"><button data-copy="1">⧉ Copy last month's objectives (targets only)</button></div>`;
+ h+=list.map(ob=>{const sc=objScore(ob);return `<div class="ob" style="--pc:var(${ipc(ob.pillar)})">${gObHead(ob,"m",sc)}<div class="gbar"><i data-ob="${ob.id}" style="width:${sc||0}%"></i></div>`+
+  ob.krs.map(k=>`<div class="kr"><input class="kt" data-f="kt" data-l="m" data-o="${ob.id}" data-k="${k.id}" value="${escA(k.t)}" placeholder="Key result" maxlength="140" aria-label="Key result"><input type="number" step="any" data-f="kv" data-l="m" data-o="${ob.id}" data-k="${k.id}" value="${k.target===""||k.target==null?"":+k.target}" placeholder="Target" aria-label="Target"><input type="number" step="any" data-f="ka" data-l="m" data-o="${ob.id}" data-k="${k.id}" value="${k.actual===""||k.actual==null?"":+k.actual}" placeholder="Actual" aria-label="Actual"><span class="ks" data-ks="${k.id}">${krScore(k)==null?"–":krScore(k)+"%"}</span><button class="rm" data-delk="${k.id}" data-o="${ob.id}" data-lvl="m" title="Delete key result">×</button><div class="kr-x"><input class="ku" data-f="ku" data-l="m" data-o="${ob.id}" data-k="${k.id}" value="${escA(k.unit||"")}" placeholder="unit" maxlength="20" aria-label="Unit"><select data-f="kl" data-l="m" data-o="${ob.id}" data-k="${k.id}" aria-label="Link to strategic key result"><option value="">Not linked to a 5-year key result</option>${sk.map(([id,t])=>`<option value="${id}"${k.link===id?" selected":""}>${esc(t)}</option>`).join("")}</select></div></div>`).join("")+gAddKr(ob,"m")+`</div>`}).join("")||gEmpty("No objectives for this month yet. Add one above, then give it 2–4 measurable key results with a target, and enter the actual as the month goes.");
+ return h+`</div>`;
+}
+function gStratHTML(){
+ const o=okr(),L=gLinked(),lo=Math.min(o.start,T.y-3),hi=Math.max(o.start,T.y+3);
+ let so="";for(let ey=lo;ey<=hi;ey++)so+=`<option value="${ey}"${ey===o.start?" selected":""}>${gcOn()?ey+7+"/"+String(ey+8).slice(-2):ey+" E.C."}</option>`;
+ let h=`<div class="card" style="margin-bottom:12px"><h2>5-year vision</h2><textarea data-f="vision" rows="3" style="width:100%" maxlength="600" placeholder="Where do you want to be in 5 years?">${esc(o.vision)}</textarea><div class="exrow" style="margin-top:8px"><label><span class="fl">Plan starts</span><select data-f="start" aria-label="Plan start year">${so}</select></label><span class="sub">${[0,1,2,3,4].map(i=>"Y"+(i+1)+" "+esc(syLabel(i))).join(" · ")}</span></div></div>`;
+ h+=`<div class="card"><h2>Strategic objectives and key results</h2>${gAddForm("s")}`;
+ h+=o.strat.map(ob=>`<div class="ob" style="--pc:var(${ipc(ob.pillar)})">${gObHead(ob,"s",null).replace('<span class="sc" data-os="'+ob.id+'">–</span>','')}`+
+  ob.krs.map(k=>`<div class="sk"><div class="sk-top"><input class="kt" data-f="kt" data-l="s" data-o="${ob.id}" data-k="${k.id}" value="${escA(k.t)}" placeholder="Key result, e.g. Annual revenue" maxlength="140" aria-label="Key result"><input data-f="ku" data-l="s" data-o="${ob.id}" data-k="${k.id}" value="${escA(k.unit||"")}" placeholder="unit" maxlength="20" aria-label="Unit"><select data-f="sagg" data-o="${ob.id}" data-k="${k.id}" aria-label="How it is measured"><option value="sum"${k.agg!=="last"?" selected":""}>Adds up each month</option><option value="last"${k.agg==="last"?" selected":""}>Latest level</option></select><input type="number" step="any" data-f="sbase" data-o="${ob.id}" data-k="${k.id}" value="${k.base===""||k.base==null?"":+k.base}" placeholder="Start level" title="Starting level (for 'Latest level' key results)" aria-label="Starting level"><button class="rm" data-delk="${k.id}" data-o="${ob.id}" data-lvl="s" title="Delete key result">×</button></div><div class="sy-row">`+
+  [0,1,2,3,4].map(i=>{const a=sYear(L,k,i),t=+k.y[i]||0,p=spct(a,t);return `<div class="sy"><div class="fl">Y${i+1} · ${esc(syLabel(i))}</div><input type="number" step="any" data-f="sy" data-i="${i}" data-o="${ob.id}" data-k="${k.id}" value="${k.y[i]===""||k.y[i]==null?"":+k.y[i]}" placeholder="Target" aria-label="Year ${i+1} target"><div class="sub">actual ${a==null?"–":nf(a)} · ${p}%</div><span class="mini"><i style="width:${p}%"></i></span></div>`}).join("")+`</div><div class="sub" style="margin-top:6px">5-year progress: <b>${sTotal(L,k)}%</b> · measured monthly from linked monthly key results</div></div>`).join("")+gAddKr(ob,"s")+`</div>`).join("")||gEmpty("No strategic objectives yet. Add up to a few big objectives, give each key result a target for every year, then link monthly key results to them so progress is measured every month.");
+ return h+`</div>`;
+}
+function gScoreHTML(){
+ const o=okr(),L=gLinked();if(gSY<0)gSY=Math.max(0,Math.min(4,T.y-o.start));
+ const y=o.start+gSY,has=m=>o.strat.some(s=>s.krs.some(k=>sMonth(L,k,y,m)!=null))||(o.monthly[y+"-"+m]||[]).length>0;
+ const ms=[...Array(12).keys()];if(has(12))ms.push(12);
+ const cls=p=>p>=100?"c4":p>=70?"c3":p>=40?"c2":"c1";
+ let h=`<div class="card"><h2>Monthly scorecard</h2><div class="ypick">${[0,1,2,3,4].map(i=>`<button data-sy="${i}"${i===gSY?' class="on"':""}>Y${i+1} · ${esc(syLabel(i))}</button>`).join("")}</div><div class="scroll"><table class="gm"><tr><th>Key result</th>${ms.map(m=>`<th>${esc(mLabelKey(y,m))}</th>`).join("")}<th>Year</th></tr>`;
+ h+=`<tr><td><b>Monthly OKR score</b><small>from "This month"</small></td>${ms.map(m=>{const s=monthScore(o.monthly[y+"-"+m]||[]);return s==null?`<td class="c0">·</td>`:`<td class="${cls(s)}">${s}%</td>`}).join("")}<td class="c0">${(()=>{const v=ms.map(m=>monthScore(o.monthly[y+"-"+m]||[])).filter(x=>x!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+"%":"·"})()}</td></tr>`;
+ o.strat.forEach(ob=>{h+=`<tr class="grp"><td colspan="${ms.length+2}"><span class="tagp" style="--pc:var(${ipc(ob.pillar)})">${esc(ob.pillar)}</span> ${esc(ob.o)}</td></tr>`;
+  ob.krs.forEach(k=>{const yt=+k.y[gSY]||0,ya=sYear(L,k,gSY);
+   h+=`<tr><td>${esc(k.t)}<small>Year target ${yt?nf(yt):"–"} ${esc(k.unit||"")} · ${k.agg==="last"?"level":"adds up"}</small></td>`+ms.map(m=>{const a=sMonth(L,k,y,m);if(a==null)return `<td class="c0">·</td>`;const mt=mTarget(k,gSY,m),p=mt>0?Math.round(a/mt*100):(a>0?100:0);return `<td class="${cls(p)}">${nf(a)}<small>${mt>0?p+"% of "+nf(mt):""}</small></td>`}).join("")+`<td class="${ya==null?"c0":cls(spct(ya,yt))}">${ya==null?"·":nf(ya)}<small>${yt?spct(ya,yt)+"%":""}</small></td></tr>`})});
+ h+=`</table></div><div class="sub" style="margin-top:8px">Each cell is the actual measured that month (from monthly key results linked to the 5-year key result) and its % of the phased monthly target (year target ÷ 12, or a straight climb for "latest level"). Colours: green 100%+, blue 70%+, amber 40%+, red below.${o.strat.length?"":" Add strategic objectives in the 5-year plan tab to fill this scorecard."}</div></div>`;
+ return h;
+}
+function renderGoals(){
+ document.querySelectorAll("#gTabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===gTab));
+ $("gNote").textContent=gTab==="p"?"Targets for every pillar by month, year and 5 years. Counted goals read your daily log automatically; milestone goals track the steps to each end goal and this month's target.":gTab==="m"?"Set objectives and measurable key results for the month, enter actuals as you go, and link each one to your 5-year plan.":gTab==="s"?"Your 5-year strategy as OKRs: objectives, key results and a target for each year. Progress comes from the monthly key results linked to it.":"Month-by-month measurement of the 5-year plan for the chosen year.";
+ $("gBody").innerHTML=gTab==="p"?pgHTML():gTab==="m"?gMonthHTML():gTab==="s"?gStratHTML():gScoreHTML();
+}
+function gRefreshScores(){
+ const list=okr().monthly[okrKey()]||[],q=s=>document.querySelector("#gBody "+s);
+ list.forEach(ob=>{ob.krs.forEach(k=>{const el=q('[data-ks="'+k.id+'"]');if(el){const s=krScore(k);el.textContent=s==null?"–":s+"%"}});
+  const s=objScore(ob),el=q('[data-os="'+ob.id+'"]');if(el)el.textContent=s==null?"–":s+"%";const bar=q('[data-ob="'+ob.id+'"]');if(bar)bar.style.width=(s||0)+"%"});
+ const m=monthScore(list),el=q("#gMS");if(el)el.textContent=m==null?"–":m+"%";
+}
+function gAddObj(l){
+ const t=$("gNO"+l).value.trim();if(!t){$("gNO"+l).focus();return}
+ gList(l).push({id:gid("o"),pillar:$("gNP"+l).value,o:t,krs:[]});save();renderGoals();
+}
+function gAddKR(oid,l){
+ const inp=document.querySelector('#gBody [data-newk="'+oid+'"]'),t=inp?inp.value.trim():"";
+ if(!t){if(inp)inp.focus();return}
+ const ob=gOb(oid,l);if(!ob)return;
+ ob.krs.push(l==="s"?{id:gid("k"),t,unit:"",agg:"sum",base:"",y:["","","","",""]}:{id:gid("k"),t,target:"",actual:"",unit:"",link:""});save();renderGoals();
+}
+function gDelObj(id,l){
+ if(l==="s"){const ob=gOb(id,"s");if(ob)gUnlink(ob.krs.map(k=>k.id));okr().strat=okr().strat.filter(x=>x.id!==id)}
+ else okr().monthly[okrKey()]=gList("m").filter(x=>x.id!==id);
+ save();renderGoals();
+}
+function gDelKR(oid,kid,l){const ob=gOb(oid,l);if(!ob)return;if(l==="s")gUnlink([kid]);ob.krs=ob.krs.filter(k=>k.id!==kid);save();renderGoals()}
+function gUnlink(ids){const o=okr();Object.keys(o.monthly).forEach(key=>o.monthly[key].forEach(ob=>ob.krs.forEach(k=>{if(ids.includes(k.link))k.link=""})))}
+function gCopyPrev(){
+ const o=okr(),src=o.monthly[prevKey()]||[];if(!src.length)return;
+ o.monthly[okrKey()]=gList("m").concat(src.map(ob=>({id:gid("o"),pillar:ob.pillar,o:ob.o,krs:ob.krs.map(k=>({id:gid("k"),t:k.t,target:k.target,actual:"",unit:k.unit||"",link:k.link||""}))})));
+ save();renderGoals();
+}
+function gConfirm(b,fn){
+ if(b.dataset.armed){clearTimeout(gTm);fn();return}
+ const l=b.textContent;b.dataset.armed="1";b.textContent="Sure?";b.classList.add("warn");
+ gTm=setTimeout(()=>{delete b.dataset.armed;b.textContent=l;b.classList.remove("warn")},3000);
+}
+document.querySelectorAll("#gTabs button").forEach(b=>b.onclick=()=>{gTab=b.dataset.g;renderGoals()});
+$("gBody").onclick=ev=>{
+ const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.shift){gShift(+d.shift);return}
+ if(d.copy){gCopyPrev();return}
+ if(d.addo){gAddObj(d.addo);return}
+ if(d.addk){gAddKR(d.addk,d.lvl);return}
+ if(d.delo){gConfirm(b,()=>gDelObj(d.delo,d.lvl));return}
+ if(d.delk){gConfirm(b,()=>gDelKR(d.o,d.delk,d.lvl));return}
+ if(d.sy!==undefined){gSY=+d.sy;renderGoals()}
+};
+$("gBody").onkeydown=ev=>{const d=ev.target.dataset||{};if(ev.key!=="Enter")return;if(d.newk)gAddKR(d.newk,d.lvl);else if(d.newo)gAddObj(d.newo)};
+$("gBody").oninput=ev=>{
+ const e=ev.target,d=e.dataset||{};
+ if(d.f==="kv"||d.f==="ka"){const k=gKr(d.o,d.k,"m");if(k){k[d.f==="kv"?"target":"actual"]=e.value===""?"":+e.value;save();gRefreshScores()}}
+};
+$("gBody").onchange=ev=>{
+ const e=ev.target,d=e.dataset||{},o=okr();if(!d.f)return;
+ const kr=d.k?gKr(d.o,d.k,d.l||"s"):null;
+ if(d.f==="vision")o.vision=e.value;
+ else if(d.f==="start"){o.start=+e.value;save();renderGoals();return}
+ else if(d.f==="ot"){const ob=gOb(d.o,d.l);if(ob&&e.value.trim())ob.o=e.value.trim()}
+ else if(kr){
+  if(d.f==="kt"&&e.value.trim())kr.t=e.value.trim();
+  else if(d.f==="ku")kr.unit=e.value.trim();
+  else if(d.f==="kl"){kr.link=e.value}
+  else if(d.f==="sagg"){kr.agg=e.value;save();renderGoals();return}
+  else if(d.f==="sbase"){kr.base=e.value===""?"":+e.value;save();renderGoals();return}
+  else if(d.f==="sy"){kr.y[+d.i]=e.value===""?"":+e.value;save();renderGoals();return}
+ }
+ save();
+};
+$("gCsv").onclick=async()=>{
+ const o=okr(),L=gLinked(),rows=[["Level","Period","Pillar","Objective","Key result","Unit","Target","Actual","Score %","Linked to 5-year KR"]];
+ const sName={};o.strat.forEach(s=>s.krs.forEach(k=>sName[k.id]=k.t));
+ Object.keys(o.monthly).sort((a,b)=>{const[x,y]=a.split("-").map(Number),[p,q]=b.split("-").map(Number);return x-p||y-q}).forEach(key=>{const[y,m]=key.split("-").map(Number);
+  o.monthly[key].forEach(ob=>ob.krs.forEach(k=>rows.push(["Monthly",mLabelKey(y,m)+" "+(gcOn()?"":y+" E.C."),ob.pillar,ob.o,k.t,k.unit||"",k.target,k.actual,krScore(k)==null?"":krScore(k),sName[k.link]||""])))});
+ o.strat.forEach(s=>s.krs.forEach(k=>[0,1,2,3,4].forEach(i=>{const a=sYear(L,k,i);rows.push(["5-year","Y"+(i+1)+" "+syLabel(i),s.pillar,s.o,k.t,k.unit||"",k.y[i],a==null?"":a,spct(a,+k.y[i]||0),""])})));
+ await saveFile("mp-okr.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+};
+
+// ================= Pillar targets: counted goals + milestone goals =================
+const PGPIL=["Infrastructure","MP and GYAS","Spiritual","Finance","Physical","Intelligence","Social","Testing and Maintenance"];
+const PGPC={"Infrastructure":"--accent2","MP and GYAS":"--mp","Spiritual":"--spi","Finance":"--fin","Physical":"--phy","Intelligence":"--int","Social":"--soc","Testing and Maintenance":"--accent"};
+const pgpc=p=>PGPC[p]||"--muted";
+// counted: ["m",pillar,sub,name,unit,source,monthly,yearly,5-year,dir]   milestone: ["n",pillar,sub,name,endGoal,[[horizon,step,by]...],default month target]
+const PGSEED=[
+ ["m","Infrastructure","Finish infrastructure","One-time infrastructure items finished","items","infra",6,70,127],
+ ["n","Infrastructure","Finish infrastructure","Complete the core infrastructure","All one-time infrastructure items finished and every recurring item running each quarter",[["m","Update the status and budget of every item you worked on","every month"]],"Finish at least 6 infrastructure items and update their status"],
+ ["m","MP and GYAS","Daily system","Prepare for tomorrow","days","done:prep",28,330,1650],
+ ["m","MP and GYAS","Daily system","Fill data and study before preparation","days","done:data",26,310,1550],
+ ["m","MP and GYAS","Daily system","Tewat: 10 minute Alga Mantef","days","done:alga",28,330,1650],
+ ["m","MP and GYAS","Daily system","Check and install system updates","days","done:sysup",20,240,1200],
+ ["m","MP and GYAS","Weekly system","Weekly preparation (Sunday)","days","done:weekprep",4,48,240],
+ ["m","MP and GYAS","Daily system","Average daily completion (MP tasks)","%","ppct:MP",80,80,80],
+ ["n","MP and GYAS","MP and GYAS system","MP and GYAS system fully running","MP runs every day with 80%+ completion and a reviewed monthly report for every pillar",[["m","Use the dashboard every day for one full month","Month 1"],["y","Three months in a row at 80%+ average completion","Year 1"],["y","A monthly report written for every pillar all year","Year 1"],["f","MP and GYAS is automatic, stable and reviewed every month","Year 5"]],"Log every day and write the monthly report from day 25"],
+ ["m","Spiritual","Everyday pray","Read Bible and pray","days","done:bible",29,350,1750],
+ ["m","Spiritual","Church","Go to church","days","done:church",4,48,240],
+ ["m","Spiritual","Church","Felo (every Hamus)","days","done:felo",4,48,240],
+ ["n","Spiritual","Spiritual growth","A steady spiritual life","Daily prayer and Bible reading, weekly church and Felo, and the whole Bible read several times",[["m","Finish this month's Bible reading plan","Month 1"],["y","Read the whole Bible once","Year 1"],["y","Serve in one ministry at church","Year 2"],["f","Whole Bible read three times and a steady daily life of prayer","Year 5"]],"Pray every day and go to church 4 times"],
+ ["m","Finance","Employment","Employment work days","days","done:work.emp",22,260,1300],
+ ["m","Finance","Employment","Job applications sent (20 a day)","applications","manual",440,5280,26400],
+ ["m","Finance","Employment","Freelance jobs applied (10 a day)","applications","manual",220,2640,13200],
+ ["n","Finance","Employment","Get employed","A stable job with a monthly salary",[["m","CV, portfolio and applications ready","Month 1"],["y","First interview","Year 1"],["y","Job offer accepted","Year 1"],["f","Salary covers living costs and savings","Year 3"]],"Send all daily applications and follow up on replies"],
+ ["m","Finance","Self employed","Forex rehearsal days (Mon-Fri)","days","done:work.self",20,240,1200],
+ ["n","Finance","Self employed","Profitable self employment","Consistent monthly profit from self employed work",[["m","Written trading plan and rules","Month 1"],["y","Three profitable months in a row on rehearsal","Year 1"],["f","Self employed income is a steady part of revenue","Year 5"]],"Follow the trading plan every weekday"],
+ ["m","Finance","Entrepreneurship","Entrepreneurship work days","days","done:work.ent",20,240,1200],
+ ["n","Finance","Entrepreneurship","Launch the first business","A running business with paying customers and monthly revenue",[["m","Idea chosen and written down","Month 2"],["y","Business registered and first customer served","Year 1"],["y","Ten paying customers","Year 2"],["f","Business earns a steady monthly profit","Year 5"]],"Work on the business plan every working day"],
+ ["m","Finance","Investment","Investment days (priority investment)","days","done:invest",12,140,700],
+ ["m","Finance","Investment","Amount invested","ETB","manual",20000,240000,1200000],
+ ["n","Finance","Investment","Own the first investment asset","Own an investment asset that grows or pays income",[["m","Choose the first priority investment","Month 3"],["y","Buy the first investment","Year 1"],["f","Investments pay a monthly income","Year 5"]],"Collect money for the priority investment"],
+ ["m","Finance","Flight to Earth","Flight to Earth fund saved","ETB","manual",10000,120000,600000],
+ ["n","Finance","Flight to Earth","Buy the Flight to Earth","Flight to Earth purchased",[["m","Cost and budget written in the Infrastructure tracker","Month 1"],["y","Half of the cost saved","Year 2"],["f","Purchased","Year 5"]],"Save the monthly amount"],
+ ["m","Finance","Money","Revenue","ETB","field:rev",170000,2040000,10200000],
+ ["m","Finance","Money","Total cost (keep below)","ETB","cost",70000,840000,4200000,"max"],
+ ["m","Finance","Money","Net profit","ETB","net",100000,1200000,6000000],
+ ["m","Physical","Gym","Go body building or sport","days","done:sport",16,190,950],
+ ["m","Physical","Gym","Football","days","done:football",4,48,240],
+ ["m","Physical","Health","Meals on plan (breakfast + lunch + dinner)","days","all:breakfast|lunch|dinner",25,300,1500],
+ ["m","Physical","Health","Average daily completion (Physical tasks)","%","ppct:Physical",80,80,80],
+ ["m","Physical","Clean","Teeth brush","days","done:clean.teeth|cleanSun.teeth",25,300,1500],
+ ["m","Physical","Clean","Full clean routine done","days","done:clean|cleanSun",26,310,1550],
+ ["n","Physical","Strong healthy body","A strong and healthy body","A strong body, a healthy diet and clean routine kept for years",[["m","Write body measurements and the diet plan","Month 1"],["y","Reach the body goal set with a trainer or doctor","Year 1"],["f","Fit and healthy, with sport a lifelong habit","Year 5"]],"Gym 16 days and brush teeth every day"],
+ ["m","Intelligence","MP Science University","Reading / books","days","done:books",14,170,850],
+ ["m","Intelligence","MP Science University","Skill learning and experiencing","days","done:skill",14,170,850],
+ ["m","Intelligence","MP Science University","Self talk (Sunday)","days","done:selftalk",4,48,240],
+ ["m","Intelligence","MP Science University","Motivation for recognition","days","done:motiv",4,48,240],
+ ["m","Intelligence","MP Science University","Study hours","hours","field:study",60,720,3600],
+ ["n","Intelligence","MP Science University","MP Science University","The MP Science University curriculum written and completed",[["m","Write the curriculum outline","Month 3"],["y","Finish the Year 1 courses","Year 1"],["y","Finish a first research project or paper","Year 2"],["f","Complete the whole programme","Year 5"]],"Study for the planned hours and finish this month's lessons"],
+ ["m","Social","Relationships","Social visits and events","times","manual",2,24,120],
+ ["n","Social","Relationships","A strong social circle","A close circle of friends and family with regular meetings",[["m","List the ten people who matter most","Month 1"],["y","Meet each of them at least four times","Year 1"],["f","A trusted circle that supports your goals","Year 5"]],"Attend the planned social days"],
+ ["m","Testing and Maintenance","Routine","Testing and maintenance checks done","times","manual",4,48,240],
+ ["m","Testing and Maintenance","Routine","Average daily completion (all pillars)","%","ppct:all",75,75,75],
+ ["n","Testing and Maintenance","Routine","A testing and maintenance routine","Every pillar and system tested each month and every issue fixed within a week",[["m","Write the monthly test checklist","Month 1"],["y","Run the full test and fix issues every month for a year","Year 1"],["f","Testing and maintenance is automatic and reliable","Year 5"]],"Run the checklist and fix every issue found"]
+];
+function pgSeed(){
+ const items=PGSEED.map((a,i)=>a[0]==="m"
+  ?{id:"g"+(i+1),t:"m",p:a[1],c:a[2],n:a[3],u:a[4],src:a[5],mo:a[6],yr:a[7],fv:a[8],dir:a[9]||"min"}
+  :{id:"g"+(i+1),t:"n",p:a[1],c:a[2],n:a[3],end:a[4],mt:a[6],ms:a[5].map((x,j)=>({id:"s"+(i+1)+"_"+j,t:x[1],h:x[0],by:x[2],d:false}))});
+ const inf=items.find(g=>g.t==="n"&&g.p==="Infrastructure"),ps=[...new Set(infItems().filter(i=>i.t==="o").map(i=>i.p))];
+ ps.forEach((p,k)=>inf.ms.push({id:"sa"+k,t:"Finish all one-time items: "+p,h:k<4?"y":"f",by:k<4?"Year 1":"Year 3",d:false,auto:"infraP:"+p}));
+ return items;
+}
+function pgP(){const P=S.pg=S.pg||{};P.gov=P.gov||{};P.gman=P.gman||{};P.gnote=P.gnote||{};P.g5=P.g5||{};return P}
+function pgItems(){const P=pgP();if(!Array.isArray(P.items)){P.items=pgSeed();save()}return P.items}
+const pgPad=n=>String(n).padStart(2,"0");
+function isoD(g){return g.getFullYear()+"-"+pgPad(g.getMonth()+1)+"-"+pgPad(g.getDate())}
+function pgMonths(cal,y){const n=cal==="g"?12:13;return Array.from({length:n},(_,m)=>({key:cal+"-"+y+"-"+m,m,V:cal==="g"?gcDays(y,m):ethDays(y,m),label:cal==="g"?GM[m]:MONTHS[m],full:cal==="g"?GMF[m]:MONTHS[m]}))}
+const pgMemo={};
+function pgCtx(){
+ const gc=gcOn(),cal=gc?"g":"e",g0=greg(cur.y,cur.m,cur.d),y=gc?g0.getFullYear():cur.y,m=gc?g0.getMonth():cur.m;
+ const ty=gc?greg(T.y,T.m,T.d).getFullYear():T.y,s5=pgP().g5[cal]||ty;
+ const mk=yy=>{const k=cal+"|"+yy;return pgMemo[k]||(pgMemo[k]=pgMonths(cal,yy))};
+ const yr=mk(y),five=[];for(let i=0;i<5;i++)five.push(...mk(s5+i));
+ const mo=yr[m];
+ return{gc,cal,y,m,s5,ty,mo,yr,five,perM:{V:mo.V,keys:[mo.key]},perY:{V:[].concat(...yr.map(x=>x.V)),keys:yr.map(x=>x.key)},perF:{V:[].concat(...five.map(x=>x.V)),keys:five.map(x=>x.key)}};
+}
+function pgSplit(s){s=s||"manual";const i=s.indexOf(":");return i<0?[s,""]:[s.slice(0,i),s.slice(i+1)]}
+const pgDayDone=(e,ids,all)=>!!e&&Array.isArray(e.done)&&(all?ids.every(i=>e.done.includes(i)):ids.some(i=>e.done.includes(i)));
+function pgActual(g,per){
+ const[k,arg]=pgSplit(g.src),V=per.V,man=pgP().gman;
+ if(k==="manual")return r2(per.keys.reduce((a,key)=>a+(+(man[g.id]||{})[key]||0),0));
+ if(k==="done"||k==="all"){const ids=arg.split("|");let n=0;V.forEach(v=>{if(pgDayDone(entry(v.y,v.m,v.d),ids,k==="all"))n++});return n}
+ if(k==="field"){let s=0;V.forEach(v=>{const e=entry(v.y,v.m,v.d);if(e)s+=+e[arg]||0});return r2(s)}
+ if(k==="net"||k==="cost"){let s=0;V.forEach(v=>{const e=entry(v.y,v.m,v.d);if(e)s+=k==="net"?(+e.rev||0)-costOf(e):costOf(e)});return r2(s)}
+ if(k==="infra"){const a=isoD(V[0].g),b=isoD(V[V.length-1].g);return infItems().filter(i=>i.t==="o"&&i.dd&&i.dd>=a&&i.dd<=b).length}
+ if(k==="ppct"){const t0=todayD().getTime();let sum=0,n=0;V.forEach(v=>{if(v.g.getTime()>t0)return;n++;
+   if(arg==="all")sum+=pctD(v.y,v.m,v.d);else{const ts=tasksFor(v.y,v.m,v.d).filter(t=>t.p===arg),e=entry(v.y,v.m,v.d);if(ts.length)sum+=Math.round(ts.filter(t=>e&&e.done.includes(t.id)).length/ts.length*100)}});
+  return n?Math.round(sum/n):null}
+ return 0;
+}
+const pgAuto=(g,len)=>g.u==="days"?(len>=30?Math.min(g.mo,len):Math.round(g.mo*len/30)):g.mo;
+function pgMT(g,key,len){const o=(pgP().gov[g.id]||{})[key];return(o!==undefined&&o!=="")?+o:pgAuto(g,len)}
+function pgAtt(g,a,t){if(a==null||t==null||t==="")return null;if(g.dir==="max")return a<=t?100:Math.max(0,Math.round(t/a*100));return t>0?Math.min(100,Math.round(a/t*100)):100}
+const pgCls=a=>a==null?"":a>=100?"ok":a>=60?"mid":"low";
+function pgSrcOpts(){
+ const o=[["manual","✍ Manual: type the total for each month"]],tm={},sm={};
+ Object.keys(CAT).forEach(id=>{const c=CAT[id];(tm[c.n]=tm[c.n]||[]).push(id);(c.subs||[]).forEach(([sid,sl])=>{const k=c.n+" › "+sl;(sm[k]=sm[k]||[]).push(id+"."+sid)})});
+ Object.keys(tm).forEach(n=>o.push(["done:"+tm[n].join("|"),"Days done · "+n]));
+ Object.keys(sm).forEach(n=>o.push(["done:"+sm[n].join("|"),"Days done · "+n]));
+ o.push(["all:breakfast|lunch|dinner","Days all 3 meals done"],["field:study","Study hours (day numbers)"],["field:work","Work hours (day numbers)"],["field:rev","Revenue (ETB)"],["cost","Total cost (ETB)"],["net","Net profit (ETB)"],["infra","Infrastructure items finished"]);
+ PILLARS.forEach(p=>o.push(["ppct:"+p,"Average daily completion · "+p]));o.push(["ppct:all","Average daily completion · all pillars"]);
+ return o;
+}
+const pgSrcLbl=k=>(pgSrcOpts().find(x=>x[0]===k)||[0,k])[1];
+const pgUnitFor=k=>{const[a,b]=pgSplit(k);return a==="done"||a==="all"?"days":a==="ppct"?"%":a==="infra"?"items":a==="field"?(b==="study"||b==="work"?"hours":"ETB"):a==="net"||a==="cost"?"ETB":""};
+let pgMode="cards",pgAddOpen=false,pgArm=null,pgArmT=null;const pgOpen=new Set(),pgX=new Set();
+const pgFmt=n=>n==null?"—":(+n).toLocaleString(undefined,{maximumFractionDigits:2});
+function pgMsDone(m){if(m.auto&&m.auto.startsWith("infraP:")){const p=m.auto.slice(7),L=infItems().filter(i=>i.t==="o"&&i.p===p),d=L.filter(i=>i.s==="done").length;return{done:L.length>0&&d===L.length,txt:d+"/"+L.length}}return{done:!!m.d,txt:""}}
+function pgCalc(C){
+ return pgItems().filter(g=>g.t==="m").map(g=>{
+  const len=C.mo.V.length,tm=pgMT(g,C.mo.key,len),a1=pgActual(g,C.perM),a2=pgActual(g,C.perY),a3=pgActual(g,C.perF);
+  return{g,tm,a1,a2,a3,t2:g.yr,t3:g.fv,p1:pgAtt(g,a1,tm),p2:pgAtt(g,a2,g.yr),p3:pgAtt(g,a3,g.fv),auto:pgAuto(g,len)}});
+}
+const pgAvg=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null};
+function pgCell(r,j,C){
+ const g=r.g,a=[r.a1,r.a2,r.a3][j],t=[r.tm,r.t2,r.t3][j],p=[r.p1,r.p2,r.p3][j],u=g.u||"";
+ const lbl=j===0?C.mo.full+" "+C.y:j===1?C.y+(C.gc?" G.C.":" E.C."):(C.s5+" – "+(C.s5+4));
+ const man=pgSplit(g.src)[0]==="manual";
+ const val=j===0&&man?`<input class="pgt" type="number" min="0" step="any" data-pgact="${g.id}|${C.mo.key}" value="${a?a:""}" placeholder="0" aria-label="Actual">`:`<b>${pgFmt(a)}</b>`;
+ const tgt=j===0?`<input class="pgt" type="number" min="0" step="any" data-pgmt="${g.id}|${C.mo.key}" value="${t}" aria-label="Month target" title="Target for this month (default ${r.auto})">`:`<span>${pgFmt(t)}</span>`;
+ return `<div class="pgc ${pgCls(p)}"><span class="pgl-l">${j===0?"Month":j===1?"Year":"5-Year"} · ${esc(lbl)}</span><div class="pgv">${val}<span>${g.dir==="max"?"≤":"/"}</span>${tgt}<span class="pgp">${esc(u)}</span></div><div class="pgbar"><i style="width:${p==null?0:p}%"></i></div><span class="pgp">${p==null?"no data yet":p+"%"+(p>=100?" ✅":"")}</span></div>`;
+}
+function pgMeasHTML(r,C){
+ const g=r.g,x=pgX.has(g.id);
+ let h=`<div class="pgl"><div class="pgl-h"><div class="pgn"><b>${esc(g.n)}</b><div class="sub">${esc(g.c)} · ${g.dir==="max"?"stay at or below":"reach at least"} · ${esc(pgSrcLbl(g.src))}</div></div><button class="rm" data-pgmore="${g.id}" aria-label="Edit goal">${x?"▴":"⋯"}</button></div><div class="pgcols">${[0,1,2].map(j=>pgCell(r,j,C)).join("")}</div>`;
+ if(x)h+=`<div class="pgx"><label class="full"><span class="fl">Goal name</span><input data-pgf="n|${g.id}" value="${escA(g.n)}" maxlength="120"></label>
+  <label class="full"><span class="fl">Where the number comes from</span><select data-pgf="src|${g.id}">${pgSrcOpts().map(o=>`<option value="${escA(o[0])}"${o[0]===g.src?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>
+  <label><span class="fl">Unit</span><input data-pgf="u|${g.id}" value="${escA(g.u||"")}" maxlength="16"></label>
+  <label><span class="fl">Direction</span><select data-pgf="dir|${g.id}"><option value="min"${g.dir!=="max"?" selected":""}>Reach at least</option><option value="max"${g.dir==="max"?" selected":""}>Stay at or below</option></select></label>
+  <label><span class="fl">Default monthly target</span><input type="number" min="0" step="any" data-pgf="mo|${g.id}" value="${g.mo}"></label>
+  <label><span class="fl">Yearly target</span><input type="number" min="0" step="any" data-pgf="yr|${g.id}" value="${g.yr}"></label>
+  <label><span class="fl">5-year target</span><input type="number" min="0" step="any" data-pgf="fv|${g.id}" value="${g.fv}"></label>
+  <div class="full"><span class="fl">Target for each month of ${C.y} (clear a box to go back to the default)</span><div class="pgmo">${C.yr.map(mm=>`<label><span>${esc(mm.label)}</span><input type="number" min="0" step="any" data-pgmt="${g.id}|${mm.key}" value="${pgMT(g,mm.key,mm.V.length)}"></label>`).join("")}</div></div>
+  <button class="rm full" data-pgdel="${g.id}" style="color:var(--bad,#ff7b6b)">${pgArm===g.id?"Tap again to delete":"🗑 Delete this goal"}</button></div>`;
+ return h+`</div>`;
+}
+function pgMilHTML(g,C){
+ const x=pgX.has(g.id),note=pgP().gnote[g.id]&&pgP().gnote[g.id][C.mo.key];
+ let h=`<div class="pgl"><div class="pgl-h"><div class="pgn"><b>${esc(g.n)}</b><div class="sub">${esc(g.c)} · milestone goal</div></div><button class="rm" data-pgmore="${g.id}" aria-label="Edit goal">${x?"▴":"⋯"}</button></div>`;
+ h+=`<div class="pgend">🏁 <b>End goal (5 years):</b> ${esc(g.end)}</div><label class="pgmt"><span class="fl" style="margin:0;white-space:nowrap">Target for ${esc(C.mo.full)} ${C.y}</span><input data-pgnote="${g.id}|${C.mo.key}" value="${escA(note!==undefined?note:g.mt||"")}" placeholder="${escA(g.mt||"What must be done this month")}" maxlength="200"></label>`;
+ [["m","Steps now (this month or quarter)"],["y","Yearly milestones"],["f","5-year milestones"]].forEach(([k,t])=>{
+  const L=g.ms.filter(m=>m.h===k);if(!L.length)return;
+  h+=`<div class="pgmshead">${t}</div>`+L.map(m=>{const d=pgMsDone(m);return `<div class="pgmsi${d.done?" done":""}"><input type="checkbox" data-pgcb="${g.id}|${m.id}"${d.done?" checked":""}${m.auto?" disabled":""} aria-label="${escA(m.t)}"><span class="t">${esc(m.t)}${m.auto?` <span class="sub">(auto: ${d.txt})</span>`:""}</span><span class="by">${esc(m.by||"")}</span><button class="rm" data-pgmsdel="${g.id}|${m.id}" title="Remove">×</button></div>`}).join("")});
+ h+=`<div class="pgmsadd"><input data-pgmsin="${g.id}" placeholder="+ Add a milestone" maxlength="140" aria-label="New milestone"><select data-pgmshz="${g.id}" aria-label="Horizon"><option value="m">Step now</option><option value="y">Yearly</option><option value="f">5-year</option></select><input data-pgmsby="${g.id}" placeholder="By when" maxlength="30" aria-label="By when"><button data-pgmsadd="${g.id}">Add</button></div>`;
+ if(x)h+=`<div class="pgx"><label class="full"><span class="fl">Goal name</span><input data-pgf="n|${g.id}" value="${escA(g.n)}" maxlength="120"></label><label class="full"><span class="fl">End goal</span><input data-pgf="end|${g.id}" value="${escA(g.end)}" maxlength="200"></label><label class="full"><span class="fl">Default target for each month</span><input data-pgf="mt|${g.id}" value="${escA(g.mt||"")}" maxlength="200"></label><button class="rm full" data-pgdel="${g.id}" style="color:var(--bad,#ff7b6b)">${pgArm===g.id?"Tap again to delete":"🗑 Delete this goal"}</button></div>`;
+ return h+`</div>`;
+}
+function pgGridHTML(C,rows){
+ let h="";
+ PGPIL.forEach(p=>{
+  const R=rows.filter(r=>r.g.p===p);if(!R.length)return;
+  h+=`<div class="card" style="margin-bottom:12px;--pc:var(${pgpc(p)});border-left:8px solid var(--pc)"><h2>${esc(p)} · ${C.y}${C.gc?" G.C.":" E.C."}</h2><div class="scroll"><table class="itbl pgtbl"><tr><th>Goal (actual / target)</th>${C.yr.map(m=>`<th class="c">${esc(m.label)}</th>`).join("")}<th class="c">Year</th></tr>`;
+  R.forEach(r=>{const g=r.g;h+=`<tr><td class="pgn">${esc(g.n)}<div class="sub">${esc(g.u||"")}${g.dir==="max"?" · at most":""}</div></td>`+C.yr.map(m=>{const a=pgActual(g,{V:m.V,keys:[m.key]}),t=pgMT(g,m.key,m.V.length),q=pgAtt(g,a,t);return `<td class="c ${q==null?"pgk-no":"pgk-"+pgCls(q)}" title="${q==null?"":q+"%"}">${pgFmt(a)} / ${pgFmt(t)}</td>`}).join("")+`<td class="c ${r.p2==null?"pgk-no":"pgk-"+pgCls(r.p2)}"><b>${pgFmt(r.a2)} / ${pgFmt(r.t2)}</b></td></tr>`});
+  h+=`</table></div></div>`});
+ return h;
+}
+function pgHTML(){
+ const C=pgCtx(),rows=pgCalc(C),all=pgItems(),ms=all.filter(g=>g.t==="n").flatMap(g=>g.ms);
+ const ys=[];for(let y=C.ty-2;y<=Math.max(C.ty+8,2035);y++)ys.push(y);
+ const met=rows.filter(r=>r.p1!=null&&r.p1>=100).length,mdone=ms.filter(m=>pgMsDone(m).done).length,allOpen=PGPIL.every(p=>pgOpen.has(p));
+ let h=`<div class="card pgnavc"><div class="pgnav"><button data-pgshift="-1" aria-label="Previous month">◀</button><b>${esc(C.mo.full)} ${C.y}${C.gc?" G.C.":" E.C."}</b><button data-pgshift="1" aria-label="Next month">▶</button></div>
+  <label class="pgw"><span class="fl">5-year window starts</span><select data-pg5 aria-label="5-year window start">${ys.map(y=>`<option value="${y}"${y===C.s5?" selected":""}>${y}${C.gc?" G.C.":" E.C."} → ${y+4}</option>`).join("")}</select></label>
+  <div class="exbtns"><div class="nav"><button data-pgmode="cards"${pgMode==="cards"?' class="on"':""}>Goal cards</button><button data-pgmode="grid"${pgMode==="grid"?' class="on"':""}>Year grid</button></div><button class="pri" data-pgaddbtn>＋ Add goal</button>${pgMode==="cards"?`<button class="q" data-pgexpand>${allOpen?"Collapse all":"Expand all"}</button>`:""}<button data-pgcsv>Export CSV</button></div></div>`;
+ const sc=(a,t,s)=>`<div class="st"><b>${a==null?"—":typeof a==="number"?a+"%":a}</b><span>${t}</span><small>${s}</small></div>`;
+ h+=`<div class="stats" style="margin-bottom:12px">${sc(pgAvg(rows.map(r=>r.p1)),"Month score","average of "+rows.length+" counted goals")}${sc(met+" / "+rows.length,"Goals met this month","target reached")}${sc(pgAvg(rows.map(r=>r.p2)),"Year score","progress to yearly targets")}${sc(pgAvg(rows.map(r=>r.p3)),"5-year score","progress to 5-year targets")}${sc(mdone+" / "+ms.length,"Milestones done","all milestone goals")}</div>`;
+ if(pgAddOpen)h+=`<div class="pgadd"><select data-pgi="type" data-pgat aria-label="Goal type"><option value="m">Counted goal (measurable)</option><option value="n">Milestone goal (not countable)</option></select><select data-pgi="pillar" aria-label="Pillar">${PGPIL.map(p=>`<option>${esc(p)}</option>`).join("")}</select><input data-pgi="sub" placeholder="Sub category e.g. Gym" maxlength="60" aria-label="Sub category"><input class="full" data-pgi="name" placeholder="Goal name" maxlength="120" aria-label="Goal name">
+  <div class="four" data-pgt="m"><select data-pgi="src" data-pgas aria-label="Where the number comes from" style="grid-column:1/-1">${pgSrcOpts().map(o=>`<option value="${escA(o[0])}">${esc(o[1])}</option>`).join("")}</select><input data-pgi="unit" placeholder="Unit" maxlength="16" aria-label="Unit"><input data-pgi="mo" type="number" min="0" step="any" placeholder="Monthly target" aria-label="Monthly target"><input data-pgi="yr" type="number" min="0" step="any" placeholder="Yearly target" aria-label="Yearly target"><input data-pgi="fv" type="number" min="0" step="any" placeholder="5-year target" aria-label="5-year target"></div>
+  <input class="full" data-pgt="n" data-pgi="end" placeholder="End goal (what must be true in 5 years)" maxlength="200" aria-label="End goal" hidden><button class="pri full" data-pgadd>Add goal</button></div>`;
+ if(pgMode==="grid")return h+pgGridHTML(C,rows);
+ PGPIL.forEach(p=>{
+  const R=rows.filter(r=>r.g.p===p),N=all.filter(g=>g.t==="n"&&g.p===p);if(!R.length&&!N.length)return;
+  const open=pgOpen.has(p),s1=pgAvg(R.map(r=>r.p1)),mm=N.flatMap(g=>g.ms),md=mm.filter(m=>pgMsDone(m).done).length,hit=R.filter(r=>r.p1!=null&&r.p1>=100).length;
+  h+=`<div class="ig" style="--pc:var(${pgpc(p)})"><button class="ig-h" data-pgpill="${escA(p)}" aria-expanded="${open}"><span>${open?"▾":"▸"}</span><span>${esc(p)}</span><span class="cnt">${s1==null?"—":s1+"%"} this month · ${hit}/${R.length} met · ${md}/${mm.length} milestones</span></button>`;
+  if(open){const subs=[];[...R.map(r=>r.g),...N].forEach(g=>{if(!subs.includes(g.c))subs.push(g.c)});
+   subs.forEach(c=>{h+=`<div class="ig-c">${esc(c)}</div>`;R.filter(r=>r.g.c===c).forEach(r=>h+=pgMeasHTML(r,C));N.filter(g=>g.c===c).forEach(g=>h+=pgMilHTML(g,C))})}
+  h+=`</div>`});
+ return h+`<div style="margin-top:12px"><button class="q" data-pgreset>Reset pillar targets to the starter set</button></div>`;
+}
+const pgFind=id=>pgItems().find(g=>g.id===id);
+const pgQ=s=>document.querySelector("#gBody "+s);
+function pgAddGoal(){
+ const v=k=>{const el=pgQ('[data-pgi="'+k+'"]');return el?el.value:""},n=v("name").trim();
+ if(!n){const el=pgQ('[data-pgi="name"]');if(el)el.focus();return}
+ const p=v("pillar"),c=v("sub").trim()||"General",id="u"+Date.now().toString(36);
+ if(v("type")==="m"){const mo=+v("mo")||0,yr=v("yr")===""?mo*12:+v("yr"),fv=v("fv")===""?yr*5:+v("fv"),src=v("src");
+  pgItems().push({id,t:"m",p,c,n,u:v("unit").trim()||pgUnitFor(src),src,mo,yr,fv,dir:"min"})}
+ else pgItems().push({id,t:"n",p,c,n,end:v("end").trim(),mt:"",ms:[]});
+ pgOpen.add(p);pgAddOpen=false;save();renderGoals();
+}
+$("gBody").addEventListener("click",ev=>{
+ if(gTab!=="p")return;const t=ev.target.closest("button");if(!t)return;const d=t.dataset;
+ if(d.pgshift!==undefined){gShift(+d.pgshift);renderGoals();return}
+ if(d.pgmode){pgMode=d.pgmode;renderGoals();return}
+ if(d.pgaddbtn!==undefined){pgAddOpen=!pgAddOpen;renderGoals();const el=pgQ('[data-pgi="name"]');if(el)el.focus();return}
+ if(d.pgexpand!==undefined){const a=PGPIL.every(p=>pgOpen.has(p));PGPIL.forEach(p=>a?pgOpen.delete(p):pgOpen.add(p));renderGoals();return}
+ if(d.pgpill){pgOpen.has(d.pgpill)?pgOpen.delete(d.pgpill):pgOpen.add(d.pgpill);renderGoals();return}
+ if(d.pgmore){pgX.has(d.pgmore)?pgX.delete(d.pgmore):pgX.add(d.pgmore);renderGoals();return}
+ if(d.pgadd!==undefined){pgAddGoal();return}
+ if(d.pgmsdel){const[gid,mid]=d.pgmsdel.split("|"),g=pgFind(gid);if(g){g.ms=g.ms.filter(m=>m.id!==mid);save();renderGoals()}return}
+ if(d.pgmsadd){const gid=d.pgmsadd,q=s=>pgQ('[data-'+s+'="'+gid+'"]'),tx=q("pgmsin"),g=pgFind(gid);
+  if(!tx||!tx.value.trim()){if(tx)tx.focus();return}
+  g.ms.push({id:"s"+Date.now().toString(36),t:tx.value.trim(),h:q("pgmshz").value,by:q("pgmsby").value.trim(),d:false});save();renderGoals();return}
+ if(d.pgdel){
+  if(pgArm===d.pgdel){clearTimeout(pgArmT);pgArm=null;pgP().items=pgItems().filter(g=>g.id!==d.pgdel);pgX.delete(d.pgdel);save();renderGoals();return}
+  pgArm=d.pgdel;clearTimeout(pgArmT);pgArmT=setTimeout(()=>{pgArm=null;if(gTab==="p")renderGoals()},3500);renderGoals();return}
+ if(d.pgreset!==undefined){
+  if(t.dataset.armed){const P=pgP();P.items=pgSeed();P.gov={};P.gman={};P.gnote={};save();pgOpen.clear();pgX.clear();renderGoals();return}
+  const l=t.textContent;t.dataset.armed="1";t.textContent="Tap again: this erases your pillar targets";t.classList.add("warn");
+  setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=l;t.classList.remove("warn")}},4000);return}
+ if(d.pgcsv!==undefined){pgExport();return}
+});
+$("gBody").addEventListener("change",ev=>{
+ if(gTab!=="p")return;const e=ev.target,d=e.dataset||{},P=pgP();
+ if(d.pg5!==undefined){P.g5[pgCtx().cal]=+e.value;save();renderGoals();return}
+ if(d.pgat!==undefined){document.querySelectorAll("#gBody [data-pgt]").forEach(el=>el.hidden=el.dataset.pgt!==e.value);return}
+ if(d.pgas!==undefined){const u=pgQ('[data-pgi="unit"]');if(u)u.value=pgUnitFor(e.value);return}
+ if(d.pgmt){const[id,key]=d.pgmt.split("|"),g=pgFind(id);if(!g)return;P.gov[id]=P.gov[id]||{};
+  const mm=pgCtx().yr.find(x=>x.key===key),auto=mm?pgAuto(g,mm.V.length):null;
+  if(e.value===""||+e.value===auto)delete P.gov[id][key];else P.gov[id][key]=+e.value;save();renderGoals();return}
+ if(d.pgact){const[id,key]=d.pgact.split("|");P.gman[id]=P.gman[id]||{};if(e.value==="")delete P.gman[id][key];else P.gman[id][key]=+e.value;save();renderGoals();return}
+ if(d.pgnote){const[id,key]=d.pgnote.split("|");P.gnote[id]=P.gnote[id]||{};P.gnote[id][key]=e.value;save();return}
+ if(d.pgcb){const[gid,mid]=d.pgcb.split("|"),g=pgFind(gid),m=g&&g.ms.find(x=>x.id===mid);if(m){m.d=e.checked;save();renderGoals()}return}
+ if(d.pgf){const[f,id]=d.pgf.split("|"),g=pgFind(id);if(!g)return;
+  if(["mo","yr","fv"].includes(f))g[f]=+e.value||0;else if(f==="src"){g.src=e.value;if(!g.u)g.u=pgUnitFor(e.value)}else if(f==="n"){if(e.value.trim())g.n=e.value.trim()}else g[f]=e.value;
+  save();renderGoals()}
+});
+$("gBody").addEventListener("keydown",ev=>{if(gTab==="p"&&ev.key==="Enter"&&ev.target.dataset&&ev.target.dataset.pgi==="name")pgAddGoal()});
+async function pgExport(){
+ const C=pgCtx(),rows=[["Pillar","Sub category","Goal","Type","Unit","Month","Month actual","Month target","Year actual","Year target","5-year actual","5-year target","Source / end goal"]];
+ pgCalc(C).forEach(r=>rows.push([r.g.p,r.g.c,r.g.n,"Counted",r.g.u,C.mo.full+" "+C.y,r.a1,r.tm,r.a2,r.t2,r.a3,r.t3,pgSrcLbl(r.g.src)]));
+ pgItems().filter(g=>g.t==="n").forEach(g=>{rows.push([g.p,g.c,g.n,"Milestone goal","","","","","","","","",g.end]);g.ms.forEach(m=>rows.push([g.p,g.c,"   "+m.t,"Milestone step",{m:"Step now",y:"Yearly",f:"5-year"}[m.h],m.by||"",pgMsDone(m).done?"Done":"Open","","","","","",""]))});
+ await saveFile("mp-pillar-targets.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8");
+}
+
+fillSelectors();render();tick();setInterval(tick,1000);
+showView(hv());
+
+document.addEventListener("click",e=>{["expMenu","clrMenu"].forEach(id=>{const m=document.getElementById(id);if(m&&m.open&&!m.contains(e.target))m.open=false})});
+</script>
+</body>
+</html>
